@@ -49,6 +49,8 @@ CREATE TABLE Doctors (
 
     Fees DECIMAL(10,2),
 
+    Availability_Mode VARCHAR(20) DEFAULT 'Both',
+
     Available_Days VARCHAR(100),
 
     Available_Time VARCHAR(100),
@@ -58,6 +60,8 @@ CREATE TABLE Doctors (
     Phone VARCHAR(15),
 
     Password VARCHAR(255),
+
+    Status VARCHAR(20) DEFAULT 'Active',
 
     FOREIGN KEY (Department_ID)
     REFERENCES Departments(Department_ID)

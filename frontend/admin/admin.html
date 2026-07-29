@@ -533,7 +533,7 @@
     .main-grid {
       display: flex;
       flex-direction: row;
-      background: #f5f9ff;
+      background: var(--bg-main-grid, #f5f9ff);
     }
     .sidebar {
       width: 220px;
@@ -599,10 +599,55 @@
       padding: 10px 14px 4px;
     }
 
+    /* RESPONSIVE DESIGN & MOBILE OPTIMIZATIONS */
+    @media (max-width: 1024px) {
+      .app-container { border-radius: 20px; }
+      .content { padding: 20px; }
+      .stat-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+      .two-col { flex-direction: column; }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 8px; }
+      .app-container { border-radius: 16px; min-height: auto; }
+      .topbar { padding: 14px 18px; flex-wrap: wrap; gap: 12px; }
+      .topbar-right { gap: 10px; }
+      .avatar .name { display: none; }
+      .main-grid { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px 14px;
+        border-right: none;
+        border-bottom: 1px solid #e6edf8;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+        gap: 6px;
+      }
+      .sidebar .nav-item { flex-shrink: 0; padding: 8px 14px; border-radius: 20px; font-size: 13px; }
+      .sidebar-divider, .sidebar-label { display: none; }
+      .content { padding: 14px; }
+      .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .modal-content { max-width: 95% !important; padding: 20px !important; }
+      #view-messages .card { flex-direction: column !important; height: auto !important; }
+      #adminConvSidebar { width: 100% !important; height: 220px !important; border-right: none !important; border-bottom: 1px solid #e6edf8 !important; }
+      .search-filter { flex-direction: column !important; width: 100% !important; }
+      .search-filter .search-box, .search-filter select, .search-filter input { width: 100% !important; flex: none !important; }
+    }
+
+    @media (max-width: 480px) {
+      .topbar { padding: 12px 14px; }
+      .logo-text { font-size: 22px; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .btn-outline, .btn-primary { width: 100%; justify-content: center; min-height: 44px; }
+    }
+
     .content {
       flex: 1;
       padding: 24px 30px 30px 30px;
-      background: #f5f9ff;
+      background: var(--bg-content, #f5f9ff);
     }
 
     .page-header {
@@ -867,9 +912,10 @@
     .action-btn.complete { color: #27ae60; }
     .action-btn.complete:hover { background: #dbf0e4; }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; max-width: 100%; width: 100%; display: block; -webkit-overflow-scrolling: touch; border-radius: 14px; }
     .table {
       width: 100%;
+      min-width: 880px;
       border-collapse: collapse;
       font-size: 13px;
     }
@@ -1311,7 +1357,611 @@
       .role-selector .role-opt { font-size: 12px; padding: 6px 0; }
       .role-selector .role-opt i { margin-right: 3px; }
     }
-  </style>
+  
+    /* ===== UNIFIED DARK THEME (Single Source of Truth: Login Page) ===== */
+    :root[data-theme="dark"],
+    html[data-theme="dark"],
+    body.dark-mode {
+      --bg-primary: #0f1724;
+      --bg-container: #101926;
+      --bg-topbar: #1a2332;
+      --bg-sidebar: #162030;
+      --bg-main-grid: #0f1724;
+      --bg-content: #0f1724;
+      --bg-card: #1a2332;
+      --bg-input: #232e42;
+      --bg-role: #232e42;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-input: #f1f5f9;
+      --border-color: #2a3a52;
+      --shadow-color: rgba(0, 0, 0, 0.4);
+      --shadow-hover: rgba(42, 107, 255, 0.2);
+    }
+
+    * {
+      transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.dark-mode,
+    [data-theme="dark"] body {
+      background-color: #0f1724 !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* App Container & Layout Hierarchy */
+    body.dark-mode .app-container,
+    body.dark-mode .dashboard-container,
+    body.dark-mode .dashboard-view,
+    body.dark-mode .main-grid,
+    body.dark-mode .content,
+    [data-theme="dark"] .app-container,
+    [data-theme="dark"] .dashboard-container,
+    [data-theme="dark"] .dashboard-view,
+    [data-theme="dark"] .main-grid,
+    [data-theme="dark"] .content {
+      background-color: #0f1724 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    /* Topbar & Header */
+    body.dark-mode .topbar,
+    [data-theme="dark"] .topbar {
+      background-color: #1a2332 !important;
+      border-bottom: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .logo-text,
+    body.dark-mode .logo-text .brand-x,
+    [data-theme="dark"] .logo-text,
+    [data-theme="dark"] .logo-text .brand-x {
+      color: #f1f5f9 !important;
+    }
+
+    /* Sidebar & Navigation */
+    body.dark-mode .sidebar,
+    [data-theme="dark"] .sidebar {
+      background-color: #162030 !important;
+      border-right: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .sidebar .sidebar-label,
+    [data-theme="dark"] .sidebar .sidebar-label {
+      color: #64748b !important;
+    }
+
+    body.dark-mode .sidebar .sidebar-divider,
+    [data-theme="dark"] .sidebar .sidebar-divider {
+      border-top: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .sidebar .nav-item,
+    [data-theme="dark"] .sidebar .nav-item {
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode .sidebar .nav-item:hover:not(.active),
+    [data-theme="dark"] .sidebar .nav-item:hover:not(.active) {
+      background: #232e42 !important;
+      color: #6f8fff !important;
+    }
+
+    body.dark-mode .sidebar .nav-item.active,
+    [data-theme="dark"] .sidebar .nav-item.active {
+      background: rgba(42, 107, 255, 0.15) !important;
+      color: #6f8fff !important;
+      border-left: 3px solid #2a6bff !important;
+    }
+
+    /* Cards, Modals, Forms */
+    body.dark-mode .card,
+    body.dark-mode .stat-card,
+    body.dark-mode .vitals-card,
+    body.dark-mode .doctor-card,
+    body.dark-mode .modal-content,
+    body.dark-mode .auth-box,
+    body.dark-mode .table-wrap,
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .stat-card,
+    [data-theme="dark"] .vitals-card,
+    [data-theme="dark"] .doctor-card,
+    [data-theme="dark"] .modal-content,
+    [data-theme="dark"] .auth-box,
+    [data-theme="dark"] .table-wrap {
+      background-color: #1a2332 !important;
+      border: 1px solid #2a3a52 !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* Card Hover States */
+    body.dark-mode .card:hover,
+    body.dark-mode .stat-card:hover,
+    body.dark-mode .doctor-card:hover,
+    [data-theme="dark"] .card:hover,
+    [data-theme="dark"] .stat-card:hover,
+    [data-theme="dark"] .doctor-card:hover {
+      border-color: rgba(42, 107, 255, 0.3) !important;
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(42, 107, 255, 0.15) !important;
+    }
+
+    /* High Legibility Headings & Primary Text */
+    body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4,
+    body.dark-mode .stat-card .stat-title,
+    body.dark-mode .stat-card .stat-number,
+    body.dark-mode .card-header h3,
+    body.dark-mode .page-header h1,
+    body.dark-mode label, body.dark-mode .p-name, body.dark-mode .doc-name,
+    body.dark-mode .avatar .name,
+    body.dark-mode .appointment-info .name,
+    body.dark-mode strong,
+    [data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3, [data-theme="dark"] h4,
+    [data-theme="dark"] .stat-card .stat-title,
+    [data-theme="dark"] .stat-card .stat-number,
+    [data-theme="dark"] .card-header h3,
+    [data-theme="dark"] .page-header h1,
+    [data-theme="dark"] label, [data-theme="dark"] .p-name, [data-theme="dark"] .doc-name,
+    [data-theme="dark"] .avatar .name,
+    [data-theme="dark"] .appointment-info .name,
+    [data-theme="dark"] strong {
+      color: #f1f5f9 !important;
+    }
+
+    /* Soft Subtitles & Secondary Text */
+    body.dark-mode p, body.dark-mode span, body.dark-mode td, body.dark-mode .p-detail,
+    body.dark-mode .doc-spec, body.dark-mode .stat-sub, body.dark-mode .current-date,
+    body.dark-mode .appointment-info .detail, body.dark-mode .appointment-info .detail i,
+    body.dark-mode .page-header h1 small,
+    [data-theme="dark"] p, [data-theme="dark"] span, [data-theme="dark"] td, [data-theme="dark"] .p-detail,
+    [data-theme="dark"] .doc-spec, [data-theme="dark"] .stat-sub, [data-theme="dark"] .current-date,
+    [data-theme="dark"] .appointment-info .detail, [data-theme="dark"] .appointment-info .detail i,
+    [data-theme="dark"] .page-header h1 small {
+      color: #94a3b8 !important;
+    }
+
+    /* Sub-containers & Inline Background Overrides */
+    body.dark-mode div[style*="background:#f0f4fe"],
+    body.dark-mode div[style*="background: #f0f4fe"],
+    body.dark-mode div[style*="background:#f5f9ff"],
+    body.dark-mode div[style*="background: #f5f9ff"],
+    body.dark-mode div[style*="background:#fff"],
+    body.dark-mode div[style*="background: #fff"],
+    body.dark-mode div[style*="background:white"],
+    body.dark-mode div[style*="background: white"],
+    body.dark-mode div[style*="background:#ffffff"],
+    body.dark-mode div[style*="background: #ffffff"],
+    [data-theme="dark"] div[style*="background:#f0f4fe"],
+    [data-theme="dark"] div[style*="background: #f0f4fe"],
+    [data-theme="dark"] div[style*="background:#f5f9ff"],
+    [data-theme="dark"] div[style*="background: #f5f9ff"],
+    [data-theme="dark"] div[style*="background:#fff"],
+    [data-theme="dark"] div[style*="background: #fff"],
+    [data-theme="dark"] div[style*="background:white"],
+    [data-theme="dark"] div[style*="background: white"],
+    [data-theme="dark"] div[style*="background:#ffffff"],
+    [data-theme="dark"] div[style*="background: #ffffff"] {
+      background-color: #232e42 !important;
+      border-color: #2a3a52 !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* Inputs, Selects, Search Boxes, Textareas */
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea,
+    body.dark-mode .search-box,
+    body.dark-mode .search-filter,
+    [data-theme="dark"] input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea,
+    [data-theme="dark"] .search-box,
+    [data-theme="dark"] .search-filter {
+      background-color: #232e42 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder,
+    [data-theme="dark"] input::placeholder,
+    [data-theme="dark"] textarea::placeholder {
+      color: #94a3b8 !important;
+      opacity: 0.7;
+    }
+
+    body.dark-mode input:focus,
+    body.dark-mode select:focus,
+    body.dark-mode textarea:focus,
+    [data-theme="dark"] input:focus,
+    [data-theme="dark"] select:focus,
+    [data-theme="dark"] textarea:focus {
+      border-color: #2a6bff !important;
+      box-shadow: 0 0 0 3px rgba(42, 107, 255, 0.2) !important;
+      background-color: #1a2332 !important;
+    }
+
+    /* Tables */
+    body.dark-mode table th,
+    [data-theme="dark"] table th {
+      background-color: #232e42 !important;
+      color: #94a3b8 !important;
+      border-bottom: 2px solid #2a3a52 !important;
+    }
+
+    body.dark-mode table td,
+    [data-theme="dark"] table td {
+      border-bottom: 1px solid #2a3a52 !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* Messaging System Dark Mode & Clean Animations */
+    @keyframes msgBubbleIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-bubble-animate {
+      animation: msgBubbleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .msg-bubble {
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .msg-incoming {
+      background-color: #f0f4fe;
+      color: #0a1a3a;
+      border: 1px solid #d4e2fc;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .msg-outgoing {
+      background: linear-gradient(135deg, #2a6bff, #5a8aff);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(42, 107, 255, 0.25);
+    }
+
+    body.dark-mode .msg-incoming,
+    [data-theme="dark"] .msg-incoming {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+    }
+    body.dark-mode .msg-outgoing,
+    [data-theme="dark"] .msg-outgoing {
+      background: linear-gradient(135deg, #2a6bff, #3b82f6) !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+
+    body.dark-mode #view-messages .card,
+    [data-theme="dark"] #view-messages .card {
+      background-color: #121927 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patConvSidebar,
+    body.dark-mode #docConvSidebar,
+    body.dark-mode #adminConvSidebar,
+    [data-theme="dark"] #patConvSidebar,
+    [data-theme="dark"] #docConvSidebar,
+    [data-theme="dark"] #adminConvSidebar {
+      background-color: #162030 !important;
+      border-right-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patConvSidebar > div:first-child,
+    body.dark-mode #docConvSidebar > div:first-child,
+    body.dark-mode #adminConvSidebar > div:first-child,
+    [data-theme="dark"] #patConvSidebar > div:first-child,
+    [data-theme="dark"] #docConvSidebar > div:first-child,
+    [data-theme="dark"] #adminConvSidebar > div:first-child {
+      background-color: #162030 !important;
+      border-bottom-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patChatPane,
+    body.dark-mode #docChatPane,
+    body.dark-mode #adminChatPane,
+    [data-theme="dark"] #patChatPane,
+    [data-theme="dark"] #docChatPane,
+    [data-theme="dark"] #adminChatPane {
+      background-color: #0f1724 !important;
+    }
+
+    body.dark-mode #patChatEmptyState,
+    body.dark-mode #docChatEmptyState,
+    body.dark-mode #adminChatEmptyState,
+    [data-theme="dark"] #patChatEmptyState,
+    [data-theme="dark"] #docChatEmptyState,
+    [data-theme="dark"] #adminChatEmptyState {
+      background-color: #0f1724 !important;
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode #patChatEmptyState h3,
+    body.dark-mode #docChatEmptyState h3,
+    body.dark-mode #adminChatEmptyState h3,
+    [data-theme="dark"] #patChatEmptyState h3,
+    [data-theme="dark"] #docChatEmptyState h3,
+    [data-theme="dark"] #adminChatEmptyState h3 {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #patChatBox > div:first-child,
+    body.dark-mode #docChatBox > div:first-child,
+    body.dark-mode #adminChatBox > div:first-child,
+    body.dark-mode #patChatBox > div:last-child,
+    body.dark-mode #docChatBox > div:last-child,
+    body.dark-mode #adminChatBox > div:last-child,
+    [data-theme="dark"] #patChatBox > div:first-child,
+    [data-theme="dark"] #docChatBox > div:first-child,
+    [data-theme="dark"] #adminChatBox > div:first-child,
+    [data-theme="dark"] #patChatBox > div:last-child,
+    [data-theme="dark"] #docChatBox > div:last-child,
+    [data-theme="dark"] #adminChatBox > div:last-child {
+      background-color: #162030 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patChatDocName,
+    body.dark-mode #docChatPatName,
+    body.dark-mode #adminChatTitle,
+    [data-theme="dark"] #patChatDocName,
+    [data-theme="dark"] #docChatPatName,
+    [data-theme="dark"] #adminChatTitle {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #patConversationsList > div,
+    body.dark-mode #docConversationsList > div,
+    body.dark-mode #adminConversationsList > div,
+    [data-theme="dark"] #patConversationsList > div,
+    [data-theme="dark"] #docConversationsList > div,
+    [data-theme="dark"] #adminConversationsList > div {
+      background-color: #1a2332 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patConversationsList > div:hover,
+    body.dark-mode #docConversationsList > div:hover,
+    body.dark-mode #adminConversationsList > div:hover,
+    [data-theme="dark"] #patConversationsList > div:hover,
+    [data-theme="dark"] #docConversationsList > div:hover,
+    [data-theme="dark"] #adminConversationsList > div:hover {
+      background-color: #232e42 !important;
+      border-color: #2a6bff !important;
+    }
+
+    body.dark-mode #patConversationsList div[style*="color:#0a1a3a"],
+    body.dark-mode #docConversationsList div[style*="color:#0a1a3a"],
+    body.dark-mode #adminConversationsList div[style*="color:#0a1a3a"],
+    [data-theme="dark"] #patConversationsList div[style*="color:#0a1a3a"],
+    [data-theme="dark"] #docConversationsList div[style*="color:#0a1a3a"],
+    [data-theme="dark"] #adminConversationsList div[style*="color:#0a1a3a"] {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #patConversationsList div[style*="color:#4a5568"],
+    body.dark-mode #docConversationsList div[style*="color:#4a5568"],
+    body.dark-mode #adminConversationsList div[style*="color:#4a5568"],
+    [data-theme="dark"] #patConversationsList div[style*="color:#4a5568"],
+    [data-theme="dark"] #docConversationsList div[style*="color:#4a5568"],
+    [data-theme="dark"] #adminConversationsList div[style*="color:#4a5568"] {
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode #patMessagesStream,
+    body.dark-mode #docMessagesStream,
+    body.dark-mode #adminMessagesStream,
+    [data-theme="dark"] #patMessagesStream,
+    [data-theme="dark"] #docMessagesStream,
+    [data-theme="dark"] #adminMessagesStream {
+      background-color: #0f1724 !important;
+    }
+
+    body.dark-mode #patApptContextBanner,
+    body.dark-mode #docApptContextBanner,
+    body.dark-mode #adminApptContextBanner,
+    [data-theme="dark"] #patApptContextBanner,
+    [data-theme="dark"] #docApptContextBanner,
+    [data-theme="dark"] #adminApptContextBanner {
+      background-color: rgba(42, 107, 255, 0.15) !important;
+      border-color: rgba(42, 107, 255, 0.3) !important;
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-mode #patApptContextBanner strong,
+    body.dark-mode #docApptContextBanner strong,
+    body.dark-mode #adminApptContextBanner strong,
+    [data-theme="dark"] #patApptContextBanner strong,
+    [data-theme="dark"] #docApptContextBanner strong,
+    [data-theme="dark"] #adminApptContextBanner strong {
+      color: #6f8fff !important;
+    }
+
+    body.dark-mode #patMsgInput,
+    body.dark-mode #docMsgInput,
+    body.dark-mode #patMsgSearch,
+    body.dark-mode #docMsgSearch,
+    body.dark-mode #adminMsgSearch,
+    [data-theme="dark"] #patMsgInput,
+    [data-theme="dark"] #docMsgInput,
+    [data-theme="dark"] #patMsgSearch,
+    [data-theme="dark"] #docMsgSearch,
+    [data-theme="dark"] #adminMsgSearch {
+      background-color: #232e42 !important;
+      color: #f8fafc !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode table tr:hover,
+    [data-theme="dark"] table tr:hover {
+      background-color: #232e42 !important;
+    }
+
+    /* Status Bar */
+    body.dark-mode .status-bar,
+    [data-theme="dark"] .status-bar {
+      background-color: #1a2332 !important;
+      border-top: 1px solid #2a3a52 !important;
+      color: #94a3b8 !important;
+    }
+
+    /* Appointment Items & Avatars */
+    body.dark-mode .appointment-item,
+    [data-theme="dark"] .appointment-item {
+      border-bottom: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .appointment-item:hover,
+    [data-theme="dark"] .appointment-item:hover {
+      background-color: #232e42 !important;
+    }
+
+    body.dark-mode .appointment-avatar,
+    body.dark-mode .profile-avatar-lg,
+    [data-theme="dark"] .appointment-avatar,
+    [data-theme="dark"] .profile-avatar-lg {
+      background: #232e42 !important;
+      color: #6f8fff !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .appointment-item:hover .appointment-avatar,
+    [data-theme="dark"] .appointment-item:hover .appointment-avatar {
+      background: rgba(42, 107, 255, 0.2) !important;
+      color: #38bdf8 !important;
+      border-color: rgba(42, 107, 255, 0.4) !important;
+    }
+
+    /* Day Cards & Weekly Schedule Slots */
+    body.dark-mode .day-card,
+    [data-theme="dark"] .day-card {
+      background-color: #232e42 !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .day-card .day,
+    [data-theme="dark"] .day-card .day {
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .day-card .time,
+    body.dark-mode .day-card .slot-count,
+    [data-theme="dark"] .day-card .time,
+    [data-theme="dark"] .day-card .slot-count {
+      color: #94a3b8 !important;
+    }
+
+    /* Status Badges - Beautiful Glowing Pills in Dark Mode */
+    body.dark-mode .status-badge,
+    [data-theme="dark"] .status-badge {
+      background: rgba(35, 46, 66, 0.8) !important;
+      color: #94a3b8 !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .status-badge.completed,
+    body.dark-mode .status-badge.active,
+    body.dark-mode .status-badge.approved,
+    [data-theme="dark"] .status-badge.completed,
+    [data-theme="dark"] .status-badge.active,
+    [data-theme="dark"] .status-badge.approved {
+      background: rgba(16, 185, 129, 0.15) !important;
+      color: #34d399 !important;
+      border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    }
+
+    body.dark-mode .status-badge.pending,
+    [data-theme="dark"] .status-badge.pending {
+      background: rgba(245, 158, 11, 0.15) !important;
+      color: #fbbf24 !important;
+      border: 1px solid rgba(245, 158, 11, 0.3) !important;
+    }
+
+    body.dark-mode .status-badge.cancelled,
+    body.dark-mode .status-badge.rejected,
+    body.dark-mode .status-badge.inactive,
+    [data-theme="dark"] .status-badge.cancelled,
+    [data-theme="dark"] .status-badge.rejected,
+    [data-theme="dark"] .status-badge.inactive {
+      background: rgba(239, 68, 68, 0.15) !important;
+      color: #f87171 !important;
+      border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    }
+
+    body.dark-mode .status-badge.confirmed,
+    [data-theme="dark"] .status-badge.confirmed {
+      background: rgba(42, 107, 255, 0.15) !important;
+      color: #6f8fff !important;
+      border: 1px solid rgba(42, 107, 255, 0.3) !important;
+    }
+
+    /* Date Badges & Role Badges */
+    body.dark-mode .date-badge,
+    [data-theme="dark"] .date-badge {
+      background: #232e42 !important;
+      border: 1px solid #2a3a52 !important;
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode .role-badge,
+    [data-theme="dark"] .role-badge {
+      background: rgba(42, 107, 255, 0.15) !important;
+      color: #6f8fff !important;
+      border: 1px solid rgba(42, 107, 255, 0.3) !important;
+    }
+
+    /* Modals & Overlays */
+    body.dark-mode .modal-overlay,
+    body.dark-mode .auth-overlay,
+    [data-theme="dark"] .modal-overlay,
+    [data-theme="dark"] .auth-overlay {
+      background: rgba(15, 23, 36, 0.85) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #d4e2fc;
+      background: #f0f4fe;
+      color: #2a6bff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 15px;
+      margin-right: 8px;
+    }
+    .theme-toggle-btn:hover {
+      transform: scale(1.08);
+    }
+    body.dark-mode .theme-toggle-btn,
+    [data-theme="dark"] .theme-toggle-btn {
+      background: #232e42 !important;
+      color: #fbbf24 !important;
+      border-color: #2a3a52 !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    }
+    body.dark-mode .theme-toggle-btn:hover,
+    [data-theme="dark"] .theme-toggle-btn:hover {
+      border-color: rgba(42, 107, 255, 0.4) !important;
+      background: #2a3a52 !important;
+    }
+
+</style>
 </head>
 <body>
 
@@ -1320,25 +1970,27 @@
   <!-- ===== ADMIN DASHBOARD ===== -->
   <div class="dashboard-container" id="adminDashboard">
     <div class="topbar">
-      <div class="logo-area" onclick="window.location.href='../landing/landing.html'" style="cursor:pointer;">
-        <div class="logo-icon">D<span style="font-size:14px;">X</span>C</div>
-        <div class="logo-text">Doc<span class="brand-x">X</span>Care</div>
-      </div>
-      <div class="topbar-right"><span class="role-badge"><i class="fas fa-user-shield"></i> Admin</span><div class="avatar"><img src="" alt="admin" /><span class="name"></span></div><span class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</span></div>
+      <a href="../landing/landing page.html" class="logo-area" style="text-decoration:none; cursor:pointer;" onclick="event.preventDefault(); window.location.href='../landing/landing page.html';"><div class="logo-icon">D<span style="font-size:14px;">X</span>C</div><div class="logo-text">Doc<span class="brand-x">X</span>Care</div></a>
+      <div class="topbar-right">
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button><span class="role-badge"><i class="fas fa-user-shield"></i> Admin</span><div class="avatar"><img src="" alt="admin" /><span class="name"></span></div><span class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</span></div>
     </div>
     <div class="main-grid">
       <div class="sidebar">
-        <div class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</div>
-        <div class="nav-item"><i class="fas fa-user-md"></i> Doctors <span class="badge" id="adminBadgeDoc">0</span></div>
-        <div class="nav-item"><i class="fas fa-users"></i> Patients <span class="badge" id="adminBadgePat">0</span></div>
-        <div class="nav-item"><i class="fas fa-calendar-check"></i> Appointments <span class="badge" id="adminBadgeAppt">0</span></div>
+        <div class="nav-item active" data-view="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+        <div class="nav-item" data-view="doctors"><i class="fas fa-user-md"></i> Doctors <span class="badge" id="adminBadgeDoc">0</span></div>
+        <div class="nav-item" data-view="patients"><i class="fas fa-users"></i> Patients <span class="badge" id="adminBadgePat">0</span></div>
+        <div class="nav-item" data-view="appointments"><i class="fas fa-calendar-check"></i> Appointments <span class="badge" id="adminBadgeAppt">0</span></div>
+        <div class="nav-item" data-view="messages"><i class="fas fa-comments"></i> Messages</div>
+        <div class="nav-item" data-view="reports"><i class="fas fa-chart-pie"></i> Reports</div>
+        <div class="nav-item" data-view="reset-requests"><i class="fas fa-key"></i> Password Resets <span class="badge" id="adminBadgeResetReq" style="background:#fee2e2; color:#ef4444;">0</span></div>
         <div class="sidebar-divider"></div>
-        <div class="sidebar-label">Management</div>
-        <div class="nav-item"><i class="fas fa-chart-pie"></i> Reports</div>
-        <div class="nav-item"><i class="fas fa-cog"></i> Settings</div>
-        <div class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</div>
+        <div class="sidebar-label">System</div>
+        <div class="nav-item" data-view="settings"><i class="fas fa-cog"></i> Settings</div>
+        <div class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
       </div>
       <div class="content">
+        <!-- DASHBOARD VIEW -->
+        <div class="dashboard-view" id="view-dashboard">
         <div class="page-header"><h1>Dashboard <small id="adminWelcome"></small></h1><div class="date-badge"><i class="far fa-calendar-alt"></i> <span class="current-date"></span></div></div>
         <div class="stat-grid">
           <div class="stat-card"><div class="stat-title"><i class="fas fa-calendar-day"></i> Today's App.</div><div class="stat-number"><span id="adminTodayApp">0</span></div><div class="stat-sub"><i class="fas fa-arrow-up" style="color:#27ae60;"></i> <span id="adminSubToday"></span></div><div class="stat-icon"><i class="fas fa-calendar-check"></i></div></div>
@@ -1353,9 +2005,161 @@
           </div>
         </div>
         <div class="card"><div class="card-header"><h3><i class="fas fa-user-md"></i> Doctor Management</h3><a href="#">Manage all</a></div>
-          <div class="table-wrap"><table class="table"><thead><tr><th>Doctor</th><th>Specialization</th><th>Hospital</th><th>Patients</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Doctor</th><th>Specialization</th><th>Experience</th><th>Fee</th><th>Hospital</th><th>Availability</th><th>Patients</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div>
         </div>
-        <div class="status-bar"><span class="item"><i class="fas fa-circle" style="color:#27ae60; font-size:10px;"></i> System online</span><span class="item"><i class="fas fa-database" style="color:#2a6bff;"></i> Last backup: 2h ago</span><span class="item"><i class="fas fa-user-plus" style="color:#2a6bff;"></i> <span id="adminNewReg"></span></span><span class="item"><i class="fas fa-flag" style="color:#e74c3c;"></i> 3 pending approvals</span></div>
+          </div><!-- /view-dashboard -->
+
+        <!-- DOCTORS VIEW -->
+        <div class="dashboard-view" id="view-doctors" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-user-md" style="color:#2a6bff;"></i> Doctor Directory & Status Control</h1>
+          </div>
+          <div class="card">
+            <div id="adminDoctorsContainerFull"></div>
+          </div>
+        </div>
+
+        <!-- PATIENTS VIEW -->
+        <div class="dashboard-view" id="view-patients" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-users" style="color:#2a6bff;"></i> Registered Patients Directory</h1>
+          </div>
+          <div class="card">
+            <div id="adminPatientsContainerFull"></div>
+          </div>
+        </div>
+
+        <!-- APPOINTMENTS VIEW -->
+        <div class="dashboard-view" id="view-appointments" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-calendar-check" style="color:#2a6bff;"></i> System-wide Appointments Log</h1>
+          </div>
+          <div class="card">
+            <div id="adminAppointmentsContainerFull"></div>
+          </div>
+        </div>
+
+        <!-- MESSAGES VIEW (ADMIN READ-ONLY) -->
+        <div class="dashboard-view" id="view-messages" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-comments" style="color:#2a6bff;"></i> Patient-Doctor Conversations Audit</h1>
+          </div>
+          <div class="card" style="padding: 0; overflow: hidden; display: flex; height: 650px; border-radius: 24px; border: 1px solid #e6edf8;">
+            <!-- Left Sidebar: Conversations List -->
+            <div style="width: 360px; border-right: 1px solid #e6edf8; display: flex; flex-direction: column; background: #fcfdfe;" id="adminConvSidebar">
+              <div style="padding: 16px; border-bottom: 1px solid #e6edf8;">
+                <div style="position: relative;">
+                  <i class="fas fa-search" style="position: absolute; left: 14px; top: 12px; color: #7a8fa8; font-size: 13px;"></i>
+                  <input type="text" id="adminMsgSearch" placeholder="Search patient, doctor, or appt #" style="width: 100%; padding: 10px 12px 10px 36px; border-radius: 30px; border: 1px solid #d4e2fc; outline: none; font-size: 13px; background: white;" onkeyup="filterAdminConversations()" />
+                </div>
+              </div>
+              <div id="adminConversationsList" style="flex: 1; overflow-y: auto; padding: 10px;">
+              </div>
+            </div>
+            <!-- Right Pane: Active Conversation & Chat Stream -->
+            <div style="flex: 1; display: flex; flex-direction: column; background: #ffffff;" id="adminChatPane">
+              <div id="adminChatEmptyState" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #7a8fa8; text-align: center; padding: 40px;">
+                <div style="width: 80px; height: 80px; background: #e0ebfe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #2a6bff; margin-bottom: 16px;">
+                  <i class="fas fa-eye"></i>
+                </div>
+                <h3 style="color: #0a1a3a; font-weight: 700; margin-bottom: 6px;">Conversation Inspector</h3>
+                <p style="font-size: 14px; max-width: 340px;">Select a consultation conversation from the left to inspect message history and appointment details in read-only mode.</p>
+              </div>
+
+              <div id="adminChatBox" style="display: none; flex-direction: column; height: 100%;">
+                <div style="padding: 14px 20px; border-bottom: 1px solid #e6edf8; background: #f8fafc;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                    <div>
+                      <div style="font-weight: 700; color: #0a1a3a; font-size: 15px;" id="adminChatTitle">Patient & Doctor</div>
+                      <div style="font-size: 12px; color: #2a6bff; font-weight: 500;" id="adminChatSub">Specialization & Contact</div>
+                    </div>
+                    <div id="adminChatApptBadge"></div>
+                  </div>
+                  <!-- Appointment Context Banner -->
+                  <div style="background: rgba(42, 107, 255, 0.06); border: 1px solid rgba(42, 107, 255, 0.15); border-radius: 12px; padding: 8px 14px; font-size: 12px; color: #1a2f4a; display: flex; align-items: center; justify-content: space-between; gap: 10px;" id="adminApptContextBanner">
+                    <div><i class="far fa-calendar-alt" style="color: #2a6bff; margin-right: 4px;"></i> Appointment #<strong id="adminBannerApptId">--</strong> on <strong id="adminBannerDate">--</strong> at <strong id="adminBannerTime">--</strong></div>
+                    <div><i class="fas fa-notes-medical" style="color: #2a6bff; margin-right: 4px;"></i> Reason: <span id="adminBannerReason">--</span></div>
+                  </div>
+                </div>
+
+                <div id="adminMessagesStream" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #fcfdfe;">
+                </div>
+
+                <div style="padding: 12px 20px; border-top: 1px solid #e6edf8; background: #fff8e1; color: #b78103; font-size: 13px; text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                  <i class="fas fa-lock"></i> <span>Read-Only Mode: Administrators cannot participate in patient-doctor conversations.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORTS VIEW -->
+        <div class="dashboard-view" id="view-reports" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-chart-pie" style="color:#2a6bff;"></i> System Analytics & Reports</h1>
+          </div>
+          <div class="card">
+            <h3>Hospital Network Activity Summary</h3>
+            <p style="font-size:13px; color:#666; margin-top:8px; margin-bottom:20px;">Live analytics metrics computed from database appointments & registered accounts.</p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+              <div style="padding:20px; border-radius:12px; background:linear-gradient(135deg, #667eea, #764ba2); color:white;">
+                <div style="font-size:12px; opacity:0.8;">Total Doctors</div>
+                <div style="font-size:28px; font-weight:700;" id="reportTotalDocs">0</div>
+              </div>
+              <div style="padding:20px; border-radius:12px; background:linear-gradient(135deg, #f093fb, #f5576c); color:white;">
+                <div style="font-size:12px; opacity:0.8;">Total Patients</div>
+                <div style="font-size:28px; font-weight:700;" id="reportTotalPats">0</div>
+              </div>
+              <div style="padding:20px; border-radius:12px; background:linear-gradient(135deg, #4facfe, #00f2fe); color:white;">
+                <div style="font-size:12px; opacity:0.8;">Total Appointments</div>
+                <div style="font-size:28px; font-weight:700;" id="reportTotalAppts">0</div>
+              </div>
+              <div style="padding:20px; border-radius:12px; background:linear-gradient(135deg, #43e97b, #38f9d7); color:white;">
+                <div style="font-size:12px; opacity:0.8;">Pending Approvals</div>
+                <div style="font-size:28px; font-weight:700;" id="reportPending">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSWORD RESET REQUESTS VIEW -->
+        <div class="dashboard-view" id="view-reset-requests" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-key" style="color:#2a6bff;"></i> Password Reset Requests</h1>
+            <div style="display:flex; gap:10px;">
+              <input type="text" id="resetReqSearchInput" placeholder="Search user or email..." style="padding:8px 16px; border-radius:30px; border:1px solid #d4e2fc; outline:none; font-size:13px; background:white; width:220px;" onkeyup="fetchPasswordResetRequests()" />
+              <select id="resetReqStatusFilter" style="padding:8px 14px; border-radius:30px; border:1px solid #d4e2fc; outline:none; font-size:13px; background:white;" onchange="fetchPasswordResetRequests()">
+                <option value="">All Statuses</option>
+                <option value="Pending" selected>Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="card">
+            <h3><i class="fas fa-shield-alt" style="color:#2a6bff; margin-right:6px;"></i> User Password Recovery Queue</h3>
+            <p style="font-size:13px; color:#64748b; margin-top:4px; margin-bottom:20px;">Review, approve, or reject user password reset requests. Approving a request generates a temporary password that forces the user to reset it upon login.</p>
+            <div id="adminResetRequestsContainer" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <!-- SETTINGS VIEW -->
+        <div class="dashboard-view" id="view-settings" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-cog" style="color:#2a6bff;"></i> Admin Settings</h1>
+          </div>
+          <div class="card" style="max-width:500px;">
+            <h3>App Appearance</h3>
+            <p style="font-size:13px; color:#666; margin-bottom:15px;">Choose your preferred display theme.</p>
+            <div style="display:flex; gap:10px;">
+              <button onclick="setTheme('light')" style="flex:1; padding:12px; border-radius:12px; border:1px solid #d4e2fc; background:#fff; cursor:pointer; font-weight:600;"><i class="fas fa-sun" style="color:#f39c12;"></i> Light Mode</button>
+              <button onclick="setTheme('dark')" style="flex:1; padding:12px; border-radius:12px; border:1px solid #334155; background:#1e293b; color:#fff; cursor:pointer; font-weight:600;"><i class="fas fa-moon" style="color:#fbbf24;"></i> Dark Mode</button>
+            </div>
+          </div>
+        </div>
+
+      <div class="status-bar"><span class="item"><i class="fas fa-circle" style="color:#27ae60; font-size:10px;"></i> System online</span><span class="item"><i class="fas fa-database" style="color:#2a6bff;"></i> Last backup: 2h ago</span><span class="item"><i class="fas fa-user-plus" style="color:#2a6bff;"></i> <span id="adminNewReg"></span></span><span class="item"><i class="fas fa-flag" style="color:#e74c3c;"></i> 3 pending approvals</span></div>
       </div>
     </div>
   </div>
@@ -1497,16 +2301,16 @@
                 localStorage.setItem('token', body.token);
                 localStorage.setItem('role', body.role);
                 
-                authOverlay.classList.add('hidden');
-                allDashboards.forEach(d => d.classList.remove('active'));
+                if(authOverlay) authOverlay.classList.add('hidden');
+                allDashboards.forEach(d => { if(d) d.classList.remove('active'); });
                 
                 if (body.role === 'patient') {
-                  patientDash.classList.add('active');
+                  if(patientDash) patientDash.classList.add('active');
                   initPatientCalendar();
                 } else if (body.role === 'doctor') {
-                  doctorDash.classList.add('active');
+                  if(doctorDash) doctorDash.classList.add('active');
                 } else if (body.role === 'admin') {
-                  adminDash.classList.add('active');
+                  if(adminDash) adminDash.classList.add('active');
                   
                 }
                 
@@ -1545,16 +2349,16 @@
           localStorage.setItem('token', body.token);
           localStorage.setItem('role', body.role);
           
-          authOverlay.classList.add('hidden');
-          allDashboards.forEach(d => d.classList.remove('active'));
+          if(authOverlay) authOverlay.classList.add('hidden');
+          allDashboards.forEach(d => { if(d) d.classList.remove('active'); });
 
           if (role === 'patient') {
-            patientDash.classList.add('active');
+            if(patientDash) patientDash.classList.add('active');
             initPatientCalendar();
           } else if (role === 'doctor') {
-            doctorDash.classList.add('active');
+            if(doctorDash) doctorDash.classList.add('active');
           } else if (role === 'admin') {
-            adminDash.classList.add('active');
+            if(adminDash) adminDash.classList.add('active');
             
           }
           
@@ -1570,6 +2374,259 @@
     }
 
     // ---------- FETCH DASHBOARD DATA ----------
+    
+    
+    // ===== THEME MANAGEMENT =====
+    function initTheme() {
+      const saved = localStorage.getItem('docxcare-theme');
+      const btn = document.getElementById('themeToggleBtn');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.body.classList.add('dark-mode');
+        if (btn) btn.innerHTML = '<i class="fas fa-sun"></i>';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.body.classList.remove('dark-mode');
+        if (btn) btn.innerHTML = '<i class="fas fa-moon"></i>';
+      }
+    }
+    window.setTheme = function(mode) {
+      localStorage.setItem('docxcare-theme', mode);
+      initTheme();
+    };
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('dark-mode') || document.documentElement.getAttribute('data-theme') === 'dark';
+        window.setTheme(isDark ? 'light' : 'dark');
+      });
+    }
+    initTheme();
+
+    
+    // ===== POPULATE ADMIN SUB-VIEWS ON SWITCH =====
+    function populateAdminSubViews() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const headers = { 'Authorization': 'Bearer ' + token };
+
+      // Doctors Full
+      fetch('http://127.0.0.1:8000/api/doctors/', { headers })
+      .then(r => r.json())
+      .then(docs => {
+        const container = document.getElementById('adminDoctorsContainerFull');
+        if (!container) return;
+        if (docs.length === 0) { container.innerHTML = '<p style="padding:20px; text-align:center; color:#666;">No doctors registered.</p>'; return; }
+        let h = '<div class="table-wrap" style="overflow-x:auto; width:100%; display:block; -webkit-overflow-scrolling:touch;"><table style="width:100%; min-width:880px; border-collapse:collapse;"><thead><tr><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Doctor</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Specialization</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Experience</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Fee</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Hospital</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Availability</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Patients</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Status</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Actions</th></tr></thead><tbody>';
+        docs.forEach(d => {
+          const statusClass = d.status === 'Suspended' ? 'color:#e74c3c' : 'color:#27ae60';
+          const actionIcon = d.status === 'Suspended' ? 'fa-play-circle' : 'fa-pause-circle';
+          const newStatus = d.status === 'Suspended' ? 'Active' : 'Suspended';
+          h += '<tr><td style="padding:12px; border-bottom:1px solid #f0f4fe;"><strong>' + d.name + '</strong></td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (d.specialization || d.department_name || 'General') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (d.experience || 0) + ' yrs</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">₹' + (d.fees || 0) + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (d.hospital || 'N/A') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (d.availability_mode || 'Both') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (d.patient_count || 0) + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;"><span style="font-weight:600; ' + statusClass + ';">' + (d.status || 'Active') + '</span></td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;"><button onclick="toggleDoctorStatus(' + d.doctor_id + ', \'' + newStatus + '\')" style="padding:5px 12px; border-radius:12px; border:1px solid #d4e2fc; background:transparent; cursor:pointer; font-size:12px;" title="' + newStatus + '"><i class="fas ' + actionIcon + '"></i></button></td></tr>';
+        });
+        h += '</tbody></table></div>';
+        container.innerHTML = h;
+      });
+
+      // Patients Full
+      fetch('http://127.0.0.1:8000/api/patients/', { headers })
+      .then(r => {
+        if (!r.ok) throw new Error('Patients API not available');
+        return r.json();
+      })
+      .then(patients => {
+        const container = document.getElementById('adminPatientsContainerFull');
+        if (!container) return;
+        if (patients.length === 0) { container.innerHTML = '<p style="padding:20px; text-align:center; color:#666;">No patients registered.</p>'; return; }
+        let h = '<div class="table-wrap" style="overflow-x:auto; width:100%; display:block; -webkit-overflow-scrolling:touch;"><table style="width:100%; min-width:650px; border-collapse:collapse;"><thead><tr><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Patient</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Email</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Phone</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Age</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Gender</th></tr></thead><tbody>';
+        patients.forEach(p => {
+          h += '<tr><td style="padding:12px; border-bottom:1px solid #f0f4fe;"><strong>' + (p.name || 'N/A') + '</strong></td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (p.email || 'N/A') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (p.phone || 'N/A') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (p.age || 'N/A') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (p.gender || 'N/A') + '</td></tr>';
+        });
+        h += '</tbody></table></div>';
+        container.innerHTML = h;
+      }).catch(() => {
+        const container = document.getElementById('adminPatientsContainerFull');
+        if (container) container.innerHTML = '<p style="padding:20px; text-align:center; color:#666;">Patient data will be available once the backend API is ready.</p>';
+      });
+
+      // Appointments Full
+      fetch('http://127.0.0.1:8000/api/appointments/', { headers })
+      .then(r => r.json())
+      .then(appts => {
+        const container = document.getElementById('adminAppointmentsContainerFull');
+        if (!container) return;
+        if (appts.length === 0) { container.innerHTML = '<p style="padding:20px; text-align:center; color:#666;">No appointments in the system.</p>'; return; }
+        let h = '<div class="table-wrap" style="overflow-x:auto; width:100%; display:block; -webkit-overflow-scrolling:touch;"><table style="width:100%; min-width:700px; border-collapse:collapse;"><thead><tr><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Patient</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Doctor</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Date & Time</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Status</th></tr></thead><tbody>';
+        appts.forEach(a => {
+          const statusColor = a.status === 'Completed' ? 'color:#27ae60' : (a.status === 'Pending' ? 'color:#f39c12' : (a.status === 'Cancelled' || a.status === 'Rejected' ? 'color:#e74c3c' : 'color:#2a6bff'));
+          h += '<tr><td style="padding:12px; border-bottom:1px solid #f0f4fe;"><strong>' + (a.patient_name || 'N/A') + '</strong></td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (a.doctor_name || 'N/A') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (a.appointment_date || '') + ' ' + (a.appointment_time || '') + '</td>' +
+            '<td style="padding:12px; border-bottom:1px solid #f0f4fe;"><span style="font-weight:600; ' + statusColor + ';">' + a.status + '</span></td></tr>';
+        });
+        h += '</tbody></table></div>';
+        container.innerHTML = h;
+      });
+
+      // Reports stats
+      fetch('http://127.0.0.1:8000/api/dashboard/stats/', { headers })
+      .then(r => r.json())
+      .then(data => {
+        if (document.getElementById('reportTotalDocs')) document.getElementById('reportTotalDocs').textContent = data.total_doctors || 0;
+        if (document.getElementById('reportTotalPats')) document.getElementById('reportTotalPats').textContent = data.total_patients || 0;
+        if (document.getElementById('reportTotalAppts')) document.getElementById('reportTotalAppts').textContent = data.total_appointments || 0;
+        if (document.getElementById('reportPending')) document.getElementById('reportPending').textContent = data.pending_approvals || 0;
+      });
+
+      if (typeof loadAdminConversations === 'function') {
+        loadAdminConversations();
+      }
+      if (typeof fetchPasswordResetRequests === 'function') {
+        fetchPasswordResetRequests();
+      }
+    }
+
+    // ===== SIDEBAR SUB-VIEWS NAVIGATION =====
+    const navItems = document.querySelectorAll('.sidebar .nav-item[data-view]');
+    const views = document.querySelectorAll('.dashboard-view');
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const target = item.getAttribute('data-view');
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        views.forEach(v => {
+          if (v.id === 'view-' + target) {
+            v.style.display = 'block';
+            if (target === 'dashboard' && window.adminChartInstance) {
+              window.adminChartInstance.resize();
+            }
+          } else {
+            v.style.display = 'none';
+          }
+        });
+        if (target !== 'dashboard') { populateAdminSubViews(); }
+      });
+    });
+
+    // ===== PASSWORD RESET REQUESTS HANDLERS =====
+    window.fetchPasswordResetRequests = function() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const headers = { 'Authorization': 'Bearer ' + token };
+      const query = document.getElementById('resetReqSearchInput') ? document.getElementById('resetReqSearchInput').value.trim() : '';
+      const statusFilter = document.getElementById('resetReqStatusFilter') ? document.getElementById('resetReqStatusFilter').value : '';
+
+      let url = 'http://127.0.0.1:8000/api/password-reset/requests/';
+      const params = [];
+      if (query) params.push('q=' + encodeURIComponent(query));
+      if (statusFilter) params.push('status=' + encodeURIComponent(statusFilter));
+      if (params.length > 0) url += '?' + params.join('&');
+
+      fetch(url, { headers })
+      .then(r => r.json())
+      .then(requests => {
+        const badge = document.getElementById('adminBadgeResetReq');
+        const pendingCount = Array.isArray(requests) ? requests.filter(r => r.status === 'Pending').length : 0;
+        if (badge) badge.textContent = pendingCount;
+
+        const container = document.getElementById('adminResetRequestsContainer');
+        if (!container) return;
+
+        if (!Array.isArray(requests) || requests.length === 0) {
+          container.innerHTML = '<div style="padding:40px; text-align:center; color:#64748b;"><i class="fas fa-inbox" style="font-size:32px; margin-bottom:12px; opacity:0.5;"></i><p>No password reset requests found.</p></div>';
+          return;
+        }
+
+        let h = '<table style="width:100%; min-width:800px; border-collapse:collapse;"><thead><tr>' +
+          '<th style="text-align:left; padding:12px 14px; border-bottom:2px solid #e6edf8; font-size:13px;">User</th>' +
+          '<th style="text-align:left; padding:12px 14px; border-bottom:2px solid #e6edf8; font-size:13px;">Email</th>' +
+          '<th style="text-align:left; padding:12px 14px; border-bottom:2px solid #e6edf8; font-size:13px;">Role</th>' +
+          '<th style="text-align:left; padding:12px 14px; border-bottom:2px solid #e6edf8; font-size:13px;">Requested At</th>' +
+          '<th style="text-align:left; padding:12px 14px; border-bottom:2px solid #e6edf8; font-size:13px;">Status</th>' +
+          '<th style="text-align:left; padding:12px 14px; border-bottom:2px solid #e6edf8; font-size:13px;">Temp Password</th>' +
+          '<th style="text-align:right; padding:12px 14px; border-bottom:2px solid #e6edf8; font-size:13px;">Actions</th>' +
+          '</tr></thead><tbody>';
+
+        requests.forEach(r => {
+          let statusBadge = '<span style="background:#fef3c7; color:#d97706; padding:4px 10px; border-radius:20px; font-weight:600; font-size:12px;"><i class="fas fa-clock"></i> Pending</span>';
+          if (r.status === 'Approved') statusBadge = '<span style="background:#d1fae5; color:#059669; padding:4px 10px; border-radius:20px; font-weight:600; font-size:12px;"><i class="fas fa-check-circle"></i> Approved</span>';
+          if (r.status === 'Rejected') statusBadge = '<span style="background:#fee2e2; color:#dc2626; padding:4px 10px; border-radius:20px; font-weight:600; font-size:12px;"><i class="fas fa-times-circle"></i> Rejected</span>';
+          if (r.status === 'Completed') statusBadge = '<span style="background:#e0e7ff; color:#4338ca; padding:4px 10px; border-radius:20px; font-weight:600; font-size:12px;"><i class="fas fa-shield-alt"></i> Completed</span>';
+
+          const tempPassDisplay = r.temp_password ? '<code style="background:#f1f5f9; padding:4px 8px; border-radius:6px; font-weight:700; color:#2a6bff; font-family:monospace;">' + r.temp_password + '</code>' : '<span style="color:#94a3b8; font-size:12px;">--</span>';
+
+          let actions = '';
+          if (r.status === 'Pending') {
+            actions = '<button onclick="handleResetRequestAction(' + r.request_id + ', \'approve\')" style="padding:6px 14px; border-radius:10px; border:none; background:linear-gradient(135deg,#10b981,#34d399); color:white; font-weight:600; font-size:12px; cursor:pointer; margin-right:6px;"><i class="fas fa-check"></i> Approve &amp; Reset</button>' +
+              '<button onclick="handleResetRequestAction(' + r.request_id + ', \'reject\')" style="padding:6px 14px; border-radius:10px; border:1px solid #f87171; background:transparent; color:#ef4444; font-weight:600; font-size:12px; cursor:pointer;"><i class="fas fa-times"></i> Reject</button>';
+          } else {
+            actions = '<span style="color:#94a3b8; font-size:12px;"><i class="fas fa-lock"></i> Processed</span>';
+          }
+
+          h += '<tr>' +
+            '<td style="padding:12px 14px; border-bottom:1px solid #f0f4fe;"><strong>' + r.user_name + '</strong></td>' +
+            '<td style="padding:12px 14px; border-bottom:1px solid #f0f4fe;">' + r.email + '</td>' +
+            '<td style="padding:12px 14px; border-bottom:1px solid #f0f4fe; text-transform:capitalize;"><span style="background:#e0ebfe; color:#2a6bff; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600;">' + r.user_type + '</span></td>' +
+            '<td style="padding:12px 14px; border-bottom:1px solid #f0f4fe; font-size:12px; color:#64748b;">' + r.formatted_date + '</td>' +
+            '<td style="padding:12px 14px; border-bottom:1px solid #f0f4fe;">' + statusBadge + '</td>' +
+            '<td style="padding:12px 14px; border-bottom:1px solid #f0f4fe;">' + tempPassDisplay + '</td>' +
+            '<td style="padding:12px 14px; border-bottom:1px solid #f0f4fe; text-align:right;">' + actions + '</td>' +
+            '</tr>';
+        });
+
+        h += '</tbody></table>';
+        container.innerHTML = h;
+      })
+      .catch(err => {
+        console.error('Error fetching password reset requests:', err);
+      });
+    };
+
+    window.handleResetRequestAction = function(id, action) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const confirmMsg = action === 'approve' ? 'Are you sure you want to approve this password reset request and generate a temporary password?' : 'Are you sure you want to reject this password reset request?';
+      if (!confirm(confirmMsg)) return;
+
+      fetch('http://127.0.0.1:8000/api/password-reset/requests/' + id + '/action/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ action: action })
+      })
+      .then(r => r.json().then(data => ({ status: r.status, body: data })))
+      .then(res => {
+        if (res.status === 200) {
+          if (action === 'approve') {
+            alert('✅ Request Approved!\n\nGenerated Temporary Password for User:\n' + res.body.temp_password + '\n\nThe user can now log in with this temporary password and will be forced to set a new password.');
+          } else {
+            alert('Request has been rejected.');
+          }
+          fetchPasswordResetRequests();
+        } else {
+          alert(res.body.error || 'Failed to update request status.');
+        }
+      })
+      .catch(err => {
+        alert('Server error while processing request action.');
+      });
+    };
+
     function fetchDashboardData(role) {
       const token = localStorage.getItem('token');
       if (!token) return;
@@ -1685,8 +2742,11 @@
                         const newStatus = d.status === 'Suspended' ? 'Active' : 'Suspended';
                         h += `<tr>
                             <td><strong>${d.name}</strong></td>
-                            <td>${d.department_name||'General'}</td>
-                            <td>${d.hospital||'N/A'}</td>
+                            <td>${d.specialization || d.department_name || 'General'}</td>
+                            <td>${d.experience || 0} yrs</td>
+                            <td>₹${d.fees || 0}</td>
+                            <td>${d.hospital || 'N/A'}</td>
+                            <td><span style="font-size:11px; padding:3px 8px; border-radius:12px; background:#f0f4fe; color:#2a6bff;">${d.availability_mode || 'Both'}</span></td>
                             <td>${d.patient_count || 0}</td>
                             <td><span class="status-badge ${statusClass}">${d.status || 'Active'}</span></td>
                             <td>
@@ -1701,7 +2761,7 @@
       });
 
       // Fetch Appointments
-      fetch('http://127.0.0.1:8000/api/appointments/', {
+      fetch(`http://127.0.0.1:8000/api/appointments/`, {
         headers: { 'Authorization': 'Bearer ' + token }
       })
       .then(res => res.json())
@@ -1795,7 +2855,7 @@
                 document.getElementById('doctorWeeklyScheduleContainer').innerHTML = scheduleHtml;
             }
          } else if (role === 'admin' && document.getElementById('adminAppointmentsContainer')) {
-            const adminAppts = appts.slice(0, 5);
+            const adminAppts = appts;
             let adminHtml = '';
             adminAppts.forEach(a => {
                 const badgeClass = a.status === 'Completed' ? 'completed' : (a.status === 'Pending' ? 'pending' : (a.status === 'Cancelled' ? 'cancelled' : 'confirmed'));
@@ -1926,7 +2986,7 @@
     };
 
     // ---------- LOGOUT ----------
-    window.logout = function() { localStorage.removeItem('token'); localStorage.removeItem('role'); window.location.href = '../login/login.html'; };
+    window.logout = function() { localStorage.removeItem('token'); localStorage.removeItem('role'); localStorage.removeItem('user_name'); window.location.href = '../login/login.html'; };
 
     // ---------- PATIENT CALENDAR ----------
     window.appointmentsMap = {};
@@ -2046,8 +3106,168 @@
       });
     }
 
+    // ===== ADMIN MESSAGING AUDIT SYSTEM =====
+    window.adminConversations = [];
+    window.activeAdminConvId = null;
+    window.adminPollTimer = null;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&#039;')
+        .replace(/\n/g, '<br>');
+    }
+
+    window.loadAdminConversations = function() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      fetch('http://127.0.0.1:8000/api/conversations/', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(convs => {
+        window.adminConversations = convs;
+        renderAdminConversationsList(convs);
+
+        if (window.activeAdminConvId) {
+          const found = convs.find(c => c.conversation_id === window.activeAdminConvId);
+          if (found) openAdminConversation(window.activeAdminConvId);
+        }
+      });
+    };
+
+    function renderAdminConversationsList(convs) {
+      const listEl = document.getElementById('adminConversationsList');
+      if (!listEl) return;
+
+      if (!convs || convs.length === 0) {
+        listEl.innerHTML = '<div style="padding:30px 15px; text-align:center; color:#7a8fa8; font-size:13px;"><i class="fas fa-inbox" style="font-size:24px; margin-bottom:8px; display:block;"></i>No conversations recorded in system.</div>';
+        return;
+      }
+
+      let html = '';
+      convs.forEach(c => {
+        const isActive = c.conversation_id === window.activeAdminConvId;
+        const bg = isActive ? '#e0ebfe' : 'white';
+        const border = isActive ? '#2a6bff' : '#e6edf8';
+        const statusColor = c.appointment_status === 'Completed' ? '#27ae60' : (c.appointment_status === 'Pending' ? '#f39c12' : '#2a6bff');
+
+        html += `<div onclick="openAdminConversation(${c.conversation_id})" style="padding: 12px; border-radius: 14px; background: ${bg}; border: 1px solid ${border}; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:36px; height:36px; background:#6366f1; color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;"><i class="fas fa-comments"></i></div>
+            <div style="flex:1; overflow:hidden;">
+              <div style="font-weight:700; font-size:13px; color:#0a1a3a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.patient_name)} <span style="font-weight:400; color:#7a8fa8;">with</span> ${escapeHtml(c.doctor_name)}</div>
+              <div style="font-size:11px; color:#2a6bff; font-weight:500;">Appt #${c.appointment} • ${escapeHtml(c.doctor_specialization || 'Consultation')}</div>
+              <div style="font-size:11px; color:#7a8fa8; margin-top:3px; display:flex; align-items:center; gap:6px;">
+                <span><i class="far fa-calendar"></i> ${c.appointment_date || ''}</span>
+                <span style="color:${statusColor}; font-weight:600;">• ${c.appointment_status || ''}</span>
+              </div>
+              <div style="font-size:12px; color:#4a5568; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:4px;">${escapeHtml(c.last_message || 'No messages yet')}</div>
+            </div>
+          </div>
+        </div>`;
+      });
+      listEl.innerHTML = html;
+    }
+
+    window.filterAdminConversations = function() {
+      const search = (document.getElementById('adminMsgSearch').value || '').toLowerCase();
+      const filtered = window.adminConversations.filter(c => 
+        (c.patient_name && c.patient_name.toLowerCase().includes(search)) ||
+        (c.doctor_name && c.doctor_name.toLowerCase().includes(search)) ||
+        (c.appointment && String(c.appointment).includes(search))
+      );
+      renderAdminConversationsList(filtered);
+    };
+
+    window.openAdminConversation = function(convId) {
+      window.activeAdminConvId = convId;
+      const conv = window.adminConversations.find(c => c.conversation_id === convId);
+      
+      const emptyState = document.getElementById('adminChatEmptyState');
+      const chatBox = document.getElementById('adminChatBox');
+      if (emptyState) emptyState.style.display = 'none';
+      if (chatBox) chatBox.style.display = 'flex';
+
+      renderAdminConversationsList(window.adminConversations);
+
+      if (conv) {
+        document.getElementById('adminChatTitle').textContent = `Patient: ${conv.patient_name}  ↔  Doctor: ${conv.doctor_name}`;
+        document.getElementById('adminChatSub').textContent = `Specialization: ${conv.doctor_specialization || 'General'} | Patient Email: ${conv.patient_email || 'N/A'}`;
+        
+        document.getElementById('adminBannerApptId').textContent = conv.appointment;
+        document.getElementById('adminBannerDate').textContent = conv.appointment_date || 'Scheduled Date';
+        document.getElementById('adminBannerTime').textContent = conv.appointment_time || 'Scheduled Time';
+        document.getElementById('adminBannerReason').textContent = conv.appointment_reason || 'Consultation Visit';
+
+        const statusColor = conv.appointment_status === 'Completed' ? '#27ae60' : (conv.appointment_status === 'Pending' ? '#f39c12' : '#2a6bff');
+        document.getElementById('adminChatApptBadge').innerHTML = `<span style="background:${statusColor}15; color:${statusColor}; border:1px solid ${statusColor}40; padding:4px 10px; border-radius:20px; font-weight:700; font-size:11px;"><i class="fas fa-info-circle"></i> ${conv.appointment_status}</span>`;
+      }
+
+      loadAdminMessages(convId);
+
+      // Start periodic auto-refresh polling every 4 seconds
+      if (window.adminPollTimer) clearInterval(window.adminPollTimer);
+      window.adminPollTimer = setInterval(() => {
+        if (window.activeAdminConvId === convId && document.getElementById('view-messages') && document.getElementById('view-messages').style.display !== 'none') {
+          loadAdminMessages(convId, true);
+        }
+      }, 4000);
+    };
+
+    window.loadAdminMessages = function(convId, isSilent = false) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      fetch(`http://127.0.0.1:8000/api/conversations/${convId}/messages/`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(messages => {
+        const stream = document.getElementById('adminMessagesStream');
+        if (!stream) return;
+
+        // Signature check to avoid unnecessary DOM updates & flickering during polling
+        const newSig = (messages || []).map(m => m.message_id + ':' + m.is_read).join('|');
+        if (isSilent && window.activeAdminMsgSig === newSig) {
+          return;
+        }
+        window.activeAdminMsgSig = newSig;
+
+        if (!messages || messages.length === 0) {
+          stream.innerHTML = '<div style="text-align:center; color:#7a8fa8; font-size:13px; margin:auto;"><i class="fas fa-comment-dots" style="font-size:32px; color:#c8daf5; margin-bottom:8px; display:block;"></i>No messages recorded in this conversation yet.</div>';
+          return;
+        }
+
+        let html = '';
+        messages.forEach(m => {
+          const isDoc = m.sender_type === 'doctor';
+          const align = isDoc ? 'flex-end' : 'flex-start';
+          const senderLabel = isDoc ? 'Doctor' : 'Patient';
+          const bubbleClass = isDoc ? 'msg-outgoing' : 'msg-incoming';
+          const animClass = isSilent ? '' : 'msg-bubble-animate';
+
+          html += `<div class="${animClass}" style="display:flex; flex-direction:column; align-self:${align}; max-width:70%;">
+            <div style="font-size:11px; color:#7a8fa8; margin-bottom:3px; ${isDoc ? 'text-align:right;' : ''}">${senderLabel} • ${m.formatted_time}</div>
+            <div class="msg-bubble ${bubbleClass}" style="${isDoc ? 'border-bottom-right-radius:4px;' : 'border-bottom-left-radius:4px;'}">
+              ${escapeHtml(m.content)}
+            </div>
+          </div>`;
+        });
+
+        stream.innerHTML = html;
+        if (!isSilent) {
+          stream.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' });
+        }
+      });
+    };
+
     // ---------- INIT ----------
-    if(localStorage.getItem('token') && localStorage.getItem('role') === 'admin') { adminDash.classList.add('active'); fetchDashboardData('admin'); } else { window.location.href = '../login/login.html'; }
+    if(localStorage.getItem('token') && localStorage.getItem('role') === 'admin') { if(adminDash) adminDash.classList.add('active'); fetchDashboardData('admin'); } else { window.location.href = '../login/login.html'; }
 
     let resizeTimer;
     window.addEventListener('resize', function() {

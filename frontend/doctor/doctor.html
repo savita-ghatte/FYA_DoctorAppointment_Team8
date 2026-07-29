@@ -36,8 +36,8 @@
       box-shadow: 0 30px 60px -20px rgba(18, 52, 106, 0.18);
       overflow: hidden;
       animation: containerIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      transform: translateY(24px) scale(0.98);
-      opacity: 0;
+      transform: translateY(0) scale(1);
+      opacity: 1;
       min-height: 600px;
       position: relative;
     }
@@ -533,7 +533,7 @@
     .main-grid {
       display: flex;
       flex-direction: row;
-      background: #f5f9ff;
+      background: var(--bg-main-grid, #f5f9ff);
     }
     .sidebar {
       width: 220px;
@@ -599,10 +599,55 @@
       padding: 10px 14px 4px;
     }
 
+    /* RESPONSIVE DESIGN & MOBILE OPTIMIZATIONS */
+    @media (max-width: 1024px) {
+      .app-container { border-radius: 20px; }
+      .content { padding: 20px; }
+      .stat-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+      .two-col { flex-direction: column; }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 8px; }
+      .app-container { border-radius: 16px; min-height: auto; }
+      .topbar { padding: 14px 18px; flex-wrap: wrap; gap: 12px; }
+      .topbar-right { gap: 10px; }
+      .avatar .name { display: none; }
+      .main-grid { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px 14px;
+        border-right: none;
+        border-bottom: 1px solid #e6edf8;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+        gap: 6px;
+      }
+      .sidebar .nav-item { flex-shrink: 0; padding: 8px 14px; border-radius: 20px; font-size: 13px; }
+      .sidebar-divider, .sidebar-label { display: none; }
+      .content { padding: 14px; }
+      .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .modal-content { max-width: 95% !important; padding: 20px !important; }
+      #sigCanvas { width: 100% !important; max-width: 100%; }
+      .medicine-row { flex-direction: column; gap: 8px; border: 1px solid #e2e8f0; padding: 12px; border-radius: 12px; }
+      .search-filter { flex-direction: column !important; width: 100% !important; }
+      .search-filter .search-box, .search-filter select, .search-filter input { width: 100% !important; flex: none !important; }
+    }
+
+    @media (max-width: 480px) {
+      .topbar { padding: 12px 14px; }
+      .logo-text { font-size: 22px; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .btn-outline, .btn-primary { width: 100%; justify-content: center; min-height: 44px; }
+    }
+
     .content {
       flex: 1;
       padding: 24px 30px 30px 30px;
-      background: #f5f9ff;
+      background: var(--bg-content, #f5f9ff);
     }
 
     .page-header {
@@ -867,9 +912,10 @@
     .action-btn.complete { color: #27ae60; }
     .action-btn.complete:hover { background: #dbf0e4; }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; max-width: 100%; width: 100%; display: block; -webkit-overflow-scrolling: touch; border-radius: 14px; }
     .table {
       width: 100%;
+      min-width: 750px;
       border-collapse: collapse;
       font-size: 13px;
     }
@@ -1311,34 +1357,833 @@
       .role-selector .role-opt { font-size: 12px; padding: 6px 0; }
       .role-selector .role-opt i { margin-right: 3px; }
     }
-  </style>
+  
+    /* ===== UNIFIED DARK THEME (Single Source of Truth: Login Page) ===== */
+    :root[data-theme="dark"],
+    html[data-theme="dark"],
+    body.dark-mode {
+      --bg-primary: #0f1724;
+      --bg-container: #101926;
+      --bg-topbar: #1a2332;
+      --bg-sidebar: #162030;
+      --bg-main-grid: #0f1724;
+      --bg-content: #0f1724;
+      --bg-card: #1a2332;
+      --bg-input: #232e42;
+      --bg-role: #232e42;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-input: #f1f5f9;
+      --border-color: #2a3a52;
+      --shadow-color: rgba(0, 0, 0, 0.4);
+      --shadow-hover: rgba(42, 107, 255, 0.2);
+    }
+
+    * {
+      transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.dark-mode,
+    [data-theme="dark"] body {
+      background-color: #0f1724 !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* App Container & Layout Hierarchy */
+    body.dark-mode .app-container,
+    body.dark-mode .dashboard-container,
+    body.dark-mode .dashboard-view,
+    body.dark-mode .main-grid,
+    body.dark-mode .content,
+    [data-theme="dark"] .app-container,
+    [data-theme="dark"] .dashboard-container,
+    [data-theme="dark"] .dashboard-view,
+    [data-theme="dark"] .main-grid,
+    [data-theme="dark"] .content {
+      background-color: #0f1724 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    /* Topbar & Header */
+    body.dark-mode .topbar,
+    [data-theme="dark"] .topbar {
+      background-color: #1a2332 !important;
+      border-bottom: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .logo-text,
+    body.dark-mode .logo-text .brand-x,
+    [data-theme="dark"] .logo-text,
+    [data-theme="dark"] .logo-text .brand-x {
+      color: #f1f5f9 !important;
+    }
+
+    /* Sidebar & Navigation */
+    body.dark-mode .sidebar,
+    [data-theme="dark"] .sidebar {
+      background-color: #162030 !important;
+      border-right: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .sidebar .sidebar-label,
+    [data-theme="dark"] .sidebar .sidebar-label {
+      color: #64748b !important;
+    }
+
+    body.dark-mode .sidebar .sidebar-divider,
+    [data-theme="dark"] .sidebar .sidebar-divider {
+      border-top: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .sidebar .nav-item,
+    [data-theme="dark"] .sidebar .nav-item {
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode .sidebar .nav-item:hover:not(.active),
+    [data-theme="dark"] .sidebar .nav-item:hover:not(.active) {
+      background: #232e42 !important;
+      color: #6f8fff !important;
+    }
+
+    body.dark-mode .sidebar .nav-item.active,
+    [data-theme="dark"] .sidebar .nav-item.active {
+      background: rgba(42, 107, 255, 0.15) !important;
+      color: #6f8fff !important;
+      border-left: 3px solid #2a6bff !important;
+    }
+
+    /* Cards, Modals, Forms */
+    body.dark-mode .card,
+    body.dark-mode .stat-card,
+    body.dark-mode .vitals-card,
+    body.dark-mode .doctor-card,
+    body.dark-mode .modal-content,
+    body.dark-mode .auth-box,
+    body.dark-mode .table-wrap,
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .stat-card,
+    [data-theme="dark"] .vitals-card,
+    [data-theme="dark"] .doctor-card,
+    [data-theme="dark"] .modal-content,
+    [data-theme="dark"] .auth-box,
+    [data-theme="dark"] .table-wrap {
+      background-color: #1a2332 !important;
+      border: 1px solid #2a3a52 !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* Card Hover States */
+    body.dark-mode .card:hover,
+    body.dark-mode .stat-card:hover,
+    body.dark-mode .doctor-card:hover,
+    [data-theme="dark"] .card:hover,
+    [data-theme="dark"] .stat-card:hover,
+    [data-theme="dark"] .doctor-card:hover {
+      border-color: rgba(42, 107, 255, 0.3) !important;
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(42, 107, 255, 0.15) !important;
+    }
+
+    /* High Legibility Headings & Primary Text */
+    body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4,
+    body.dark-mode .stat-card .stat-title,
+    body.dark-mode .stat-card .stat-number,
+    body.dark-mode .card-header h3,
+    body.dark-mode .page-header h1,
+    body.dark-mode label, body.dark-mode .p-name, body.dark-mode .doc-name,
+    body.dark-mode .avatar .name,
+    body.dark-mode .appointment-info .name,
+    body.dark-mode strong,
+    [data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3, [data-theme="dark"] h4,
+    [data-theme="dark"] .stat-card .stat-title,
+    [data-theme="dark"] .stat-card .stat-number,
+    [data-theme="dark"] .card-header h3,
+    [data-theme="dark"] .page-header h1,
+    [data-theme="dark"] label, [data-theme="dark"] .p-name, [data-theme="dark"] .doc-name,
+    [data-theme="dark"] .avatar .name,
+    [data-theme="dark"] .appointment-info .name,
+    [data-theme="dark"] strong {
+      color: #f1f5f9 !important;
+    }
+
+    /* Soft Subtitles & Secondary Text */
+    body.dark-mode p, body.dark-mode span, body.dark-mode td, body.dark-mode .p-detail,
+    body.dark-mode .doc-spec, body.dark-mode .stat-sub, body.dark-mode .current-date,
+    body.dark-mode .appointment-info .detail, body.dark-mode .appointment-info .detail i,
+    body.dark-mode .page-header h1 small,
+    [data-theme="dark"] p, [data-theme="dark"] span, [data-theme="dark"] td, [data-theme="dark"] .p-detail,
+    [data-theme="dark"] .doc-spec, [data-theme="dark"] .stat-sub, [data-theme="dark"] .current-date,
+    [data-theme="dark"] .appointment-info .detail, [data-theme="dark"] .appointment-info .detail i,
+    [data-theme="dark"] .page-header h1 small {
+      color: #94a3b8 !important;
+    }
+
+    /* Sub-containers & Inline Background Overrides */
+    body.dark-mode div[style*="background:#f0f4fe"],
+    body.dark-mode div[style*="background: #f0f4fe"],
+    body.dark-mode div[style*="background:#f5f9ff"],
+    body.dark-mode div[style*="background: #f5f9ff"],
+    body.dark-mode div[style*="background:#f8fafc"],
+    body.dark-mode div[style*="background: #f8fafc"],
+    body.dark-mode div[style*="background:#f1f5f9"],
+    body.dark-mode div[style*="background: #f1f5f9"],
+    body.dark-mode div[style*="background:#fff"],
+    body.dark-mode div[style*="background: #fff"],
+    body.dark-mode div[style*="background:white"],
+    body.dark-mode div[style*="background: white"],
+    body.dark-mode div[style*="background:#ffffff"],
+    body.dark-mode div[style*="background: #ffffff"],
+    [data-theme="dark"] div[style*="background:#f0f4fe"],
+    [data-theme="dark"] div[style*="background: #f0f4fe"],
+    [data-theme="dark"] div[style*="background:#f5f9ff"],
+    [data-theme="dark"] div[style*="background: #f5f9ff"],
+    [data-theme="dark"] div[style*="background:#f8fafc"],
+    [data-theme="dark"] div[style*="background: #f8fafc"],
+    [data-theme="dark"] div[style*="background:#f1f5f9"],
+    [data-theme="dark"] div[style*="background: #f1f5f9"],
+    [data-theme="dark"] div[style*="background:#fff"],
+    [data-theme="dark"] div[style*="background: #fff"],
+    [data-theme="dark"] div[style*="background:white"],
+    [data-theme="dark"] div[style*="background: white"],
+    [data-theme="dark"] div[style*="background:#ffffff"],
+    [data-theme="dark"] div[style*="background: #ffffff"] {
+      background-color: #1e293b !important;
+      border-color: #2a3a52 !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* ===== PRESCRIPTIONS DARK THEME REFINEMENT ===== */
+    body.dark-mode #patientPrescriptionDocContent,
+    body.dark-mode #rxWorkspaceCard,
+    body.dark-mode .rx-card-wrapper .card,
+    [data-theme="dark"] #patientPrescriptionDocContent,
+    [data-theme="dark"] #rxWorkspaceCard,
+    [data-theme="dark"] .rx-card-wrapper .card {
+      background-color: #141e2e !important;
+      border-color: #26354a !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode #patientPrescriptionDocContent *,
+    body.dark-mode #rxWorkspaceCard *,
+    [data-theme="dark"] #patientPrescriptionDocContent *,
+    [data-theme="dark"] #rxWorkspaceCard * {
+      border-color: #2a3d58 !important;
+    }
+
+    /* Inner text blocks (e.g. notes inner box) */
+    body.dark-mode #patientPrescriptionDocContent div[style*="background: #ffffff"],
+    body.dark-mode #patientPrescriptionDocContent div[style*="background:#ffffff"],
+    body.dark-mode #rxWorkspaceCard div[style*="background: #ffffff"],
+    body.dark-mode #rxWorkspaceCard div[style*="background:#ffffff"],
+    [data-theme="dark"] #patientPrescriptionDocContent div[style*="background: #ffffff"],
+    [data-theme="dark"] #patientPrescriptionDocContent div[style*="background:#ffffff"],
+    [data-theme="dark"] #rxWorkspaceCard div[style*="background: #ffffff"],
+    [data-theme="dark"] #rxWorkspaceCard div[style*="background:#ffffff"] {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+    }
+
+    /* Prescription Table Headers & Rows */
+    body.dark-mode #patientPrescriptionDocContent tr[style*="background"],
+    body.dark-mode #rxWorkspaceCard tr[style*="background"],
+    [data-theme="dark"] #patientPrescriptionDocContent tr[style*="background"],
+    [data-theme="dark"] #rxWorkspaceCard tr[style*="background"] {
+      background-color: #1e293b !important;
+    }
+
+    body.dark-mode #patientPrescriptionDocContent th,
+    body.dark-mode #rxWorkspaceCard th,
+    [data-theme="dark"] #patientPrescriptionDocContent th,
+    [data-theme="dark"] #rxWorkspaceCard th {
+      background-color: #1e293b !important;
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-mode #patientPrescriptionDocContent td,
+    body.dark-mode #rxWorkspaceCard td,
+    [data-theme="dark"] #patientPrescriptionDocContent td,
+    [data-theme="dark"] #rxWorkspaceCard td {
+      color: #f1f5f9 !important;
+    }
+
+    /* Highlighted Brand and Accent Colors */
+    body.dark-mode #patientPrescriptionDocContent [style*="color: #0f172a"],
+    body.dark-mode #patientPrescriptionDocContent [style*="color: #0a1a3a"],
+    body.dark-mode #rxWorkspaceCard [style*="color: #0f172a"],
+    body.dark-mode #rxWorkspaceCard [style*="color: #0a1a3a"],
+    [data-theme="dark"] #patientPrescriptionDocContent [style*="color: #0f172a"],
+    [data-theme="dark"] #patientPrescriptionDocContent [style*="color: #0a1a3a"],
+    [data-theme="dark"] #rxWorkspaceCard [style*="color: #0f172a"],
+    [data-theme="dark"] #rxWorkspaceCard [style*="color: #0a1a3a"] {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #patientPrescriptionDocContent [style*="color: #334155"],
+    body.dark-mode #patientPrescriptionDocContent [style*="color: #475569"],
+    body.dark-mode #patientPrescriptionDocContent [style*="color: #64748b"],
+    body.dark-mode #rxWorkspaceCard [style*="color: #334155"],
+    body.dark-mode #rxWorkspaceCard [style*="color: #475569"],
+    body.dark-mode #rxWorkspaceCard [style*="color: #64748b"],
+    [data-theme="dark"] #patientPrescriptionDocContent [style*="color: #334155"],
+    [data-theme="dark"] #patientPrescriptionDocContent [style*="color: #475569"],
+    [data-theme="dark"] #patientPrescriptionDocContent [style*="color: #64748b"],
+    [data-theme="dark"] #rxWorkspaceCard [style*="color: #334155"],
+    [data-theme="dark"] #rxWorkspaceCard [style*="color: #475569"],
+    [data-theme="dark"] #rxWorkspaceCard [style*="color: #64748b"] {
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode #patientPrescriptionDocContent [style*="color: #2a6bff"],
+    body.dark-mode #rxWorkspaceCard [style*="color: #2a6bff"],
+    [data-theme="dark"] #patientPrescriptionDocContent [style*="color: #2a6bff"],
+    [data-theme="dark"] #rxWorkspaceCard [style*="color: #2a6bff"] {
+      color: #6f8fff !important;
+    }
+
+    /* Doctor Signature Visibility Filter in Dark Mode */
+    body.dark-mode img[alt="Doctor Signature"],
+    [data-theme="dark"] img[alt="Doctor Signature"],
+    body.dark-mode #rxSigImage,
+    [data-theme="dark"] #rxSigImage {
+      filter: invert(0.92) hue-rotate(180deg) brightness(1.2) contrast(1.1);
+    }
+
+    body.dark-mode #rxSigCanvas,
+    [data-theme="dark"] #rxSigCanvas {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+
+    /* Inputs, Selects, Search Boxes, Textareas */
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea,
+    body.dark-mode .search-box,
+    body.dark-mode .search-filter,
+    [data-theme="dark"] input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea,
+    [data-theme="dark"] .search-box,
+    [data-theme="dark"] .search-filter {
+      background-color: #232e42 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder,
+    [data-theme="dark"] input::placeholder,
+    [data-theme="dark"] textarea::placeholder {
+      color: #94a3b8 !important;
+      opacity: 0.7;
+    }
+
+    body.dark-mode input:focus,
+    body.dark-mode select:focus,
+    body.dark-mode textarea:focus,
+    [data-theme="dark"] input:focus,
+    [data-theme="dark"] select:focus,
+    [data-theme="dark"] textarea:focus {
+      border-color: #2a6bff !important;
+      box-shadow: 0 0 0 3px rgba(42, 107, 255, 0.2) !important;
+      background-color: #1a2332 !important;
+    }
+
+    /* Tables */
+    body.dark-mode table th,
+    [data-theme="dark"] table th {
+      background-color: #232e42 !important;
+      color: #94a3b8 !important;
+      border-bottom: 2px solid #2a3a52 !important;
+    }
+
+    body.dark-mode table td,
+    [data-theme="dark"] table td {
+      border-bottom: 1px solid #2a3a52 !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* Messaging System Dark Mode & Clean Animations */
+    @keyframes msgBubbleIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-bubble-animate {
+      animation: msgBubbleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .msg-bubble {
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .msg-incoming {
+      background-color: #f0f4fe;
+      color: #0a1a3a;
+      border: 1px solid #d4e2fc;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .msg-outgoing {
+      background: linear-gradient(135deg, #2a6bff, #5a8aff);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(42, 107, 255, 0.25);
+    }
+
+    body.dark-mode .msg-incoming,
+    [data-theme="dark"] .msg-incoming {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+    }
+    body.dark-mode .msg-outgoing,
+    [data-theme="dark"] .msg-outgoing {
+      background: linear-gradient(135deg, #2a6bff, #3b82f6) !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+
+    body.dark-mode #view-messages .card,
+    [data-theme="dark"] #view-messages .card {
+      background-color: #121927 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patConvSidebar,
+    body.dark-mode #docConvSidebar,
+    body.dark-mode #adminConvSidebar,
+    [data-theme="dark"] #patConvSidebar,
+    [data-theme="dark"] #docConvSidebar,
+    [data-theme="dark"] #adminConvSidebar {
+      background-color: #162030 !important;
+      border-right-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patConvSidebar > div:first-child,
+    body.dark-mode #docConvSidebar > div:first-child,
+    body.dark-mode #adminConvSidebar > div:first-child,
+    [data-theme="dark"] #patConvSidebar > div:first-child,
+    [data-theme="dark"] #docConvSidebar > div:first-child,
+    [data-theme="dark"] #adminConvSidebar > div:first-child {
+      background-color: #162030 !important;
+      border-bottom-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patChatPane,
+    body.dark-mode #docChatPane,
+    body.dark-mode #adminChatPane,
+    [data-theme="dark"] #patChatPane,
+    [data-theme="dark"] #docChatPane,
+    [data-theme="dark"] #adminChatPane {
+      background-color: #0f1724 !important;
+    }
+
+    body.dark-mode #patChatEmptyState,
+    body.dark-mode #docChatEmptyState,
+    body.dark-mode #adminChatEmptyState,
+    [data-theme="dark"] #patChatEmptyState,
+    [data-theme="dark"] #docChatEmptyState,
+    [data-theme="dark"] #adminChatEmptyState {
+      background-color: #0f1724 !important;
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode #patChatEmptyState h3,
+    body.dark-mode #docChatEmptyState h3,
+    body.dark-mode #adminChatEmptyState h3,
+    [data-theme="dark"] #patChatEmptyState h3,
+    [data-theme="dark"] #docChatEmptyState h3,
+    [data-theme="dark"] #adminChatEmptyState h3 {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #patChatBox > div:first-child,
+    body.dark-mode #docChatBox > div:first-child,
+    body.dark-mode #adminChatBox > div:first-child,
+    body.dark-mode #patChatBox > div:last-child,
+    body.dark-mode #docChatBox > div:last-child,
+    body.dark-mode #adminChatBox > div:last-child,
+    [data-theme="dark"] #patChatBox > div:first-child,
+    [data-theme="dark"] #docChatBox > div:first-child,
+    [data-theme="dark"] #adminChatBox > div:first-child,
+    [data-theme="dark"] #patChatBox > div:last-child,
+    [data-theme="dark"] #docChatBox > div:last-child,
+    [data-theme="dark"] #adminChatBox > div:last-child {
+      background-color: #162030 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patChatDocName,
+    body.dark-mode #docChatPatName,
+    body.dark-mode #adminChatTitle,
+    [data-theme="dark"] #patChatDocName,
+    [data-theme="dark"] #docChatPatName,
+    [data-theme="dark"] #adminChatTitle {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #patConversationsList > div,
+    body.dark-mode #docConversationsList > div,
+    body.dark-mode #adminConversationsList > div,
+    [data-theme="dark"] #patConversationsList > div,
+    [data-theme="dark"] #docConversationsList > div,
+    [data-theme="dark"] #adminConversationsList > div {
+      background-color: #1a2332 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #patConversationsList > div:hover,
+    body.dark-mode #docConversationsList > div:hover,
+    body.dark-mode #adminConversationsList > div:hover,
+    [data-theme="dark"] #patConversationsList > div:hover,
+    [data-theme="dark"] #docConversationsList > div:hover,
+    [data-theme="dark"] #adminConversationsList > div:hover {
+      background-color: #232e42 !important;
+      border-color: #2a6bff !important;
+    }
+
+    body.dark-mode #patConversationsList div[style*="color:#0a1a3a"],
+    body.dark-mode #docConversationsList div[style*="color:#0a1a3a"],
+    body.dark-mode #adminConversationsList div[style*="color:#0a1a3a"],
+    [data-theme="dark"] #patConversationsList div[style*="color:#0a1a3a"],
+    [data-theme="dark"] #docConversationsList div[style*="color:#0a1a3a"],
+    [data-theme="dark"] #adminConversationsList div[style*="color:#0a1a3a"] {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #patConversationsList div[style*="color:#4a5568"],
+    body.dark-mode #docConversationsList div[style*="color:#4a5568"],
+    body.dark-mode #adminConversationsList div[style*="color:#4a5568"],
+    [data-theme="dark"] #patConversationsList div[style*="color:#4a5568"],
+    [data-theme="dark"] #docConversationsList div[style*="color:#4a5568"],
+    [data-theme="dark"] #adminConversationsList div[style*="color:#4a5568"] {
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode #patMessagesStream,
+    body.dark-mode #docMessagesStream,
+    body.dark-mode #adminMessagesStream,
+    [data-theme="dark"] #patMessagesStream,
+    [data-theme="dark"] #docMessagesStream,
+    [data-theme="dark"] #adminMessagesStream {
+      background-color: #0f1724 !important;
+    }
+
+    body.dark-mode #patApptContextBanner,
+    body.dark-mode #docApptContextBanner,
+    body.dark-mode #adminApptContextBanner,
+    [data-theme="dark"] #patApptContextBanner,
+    [data-theme="dark"] #docApptContextBanner,
+    [data-theme="dark"] #adminApptContextBanner {
+      background-color: rgba(42, 107, 255, 0.15) !important;
+      border-color: rgba(42, 107, 255, 0.3) !important;
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-mode #patApptContextBanner strong,
+    body.dark-mode #docApptContextBanner strong,
+    body.dark-mode #adminApptContextBanner strong,
+    [data-theme="dark"] #patApptContextBanner strong,
+    [data-theme="dark"] #docApptContextBanner strong,
+    [data-theme="dark"] #adminApptContextBanner strong {
+      color: #6f8fff !important;
+    }
+
+    body.dark-mode #patMsgInput,
+    body.dark-mode #docMsgInput,
+    body.dark-mode #patMsgSearch,
+    body.dark-mode #docMsgSearch,
+    body.dark-mode #adminMsgSearch,
+    [data-theme="dark"] #patMsgInput,
+    [data-theme="dark"] #docMsgInput,
+    [data-theme="dark"] #patMsgSearch,
+    [data-theme="dark"] #docMsgSearch,
+    [data-theme="dark"] #adminMsgSearch {
+      background-color: #232e42 !important;
+      color: #f8fafc !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode table tr:hover,
+    [data-theme="dark"] table tr:hover {
+      background-color: #232e42 !important;
+    }
+
+    /* Status Bar */
+    body.dark-mode .status-bar,
+    [data-theme="dark"] .status-bar {
+      background-color: #1a2332 !important;
+      border-top: 1px solid #2a3a52 !important;
+      color: #94a3b8 !important;
+    }
+
+    /* Appointment Items & Avatars */
+    body.dark-mode .appointment-item,
+    [data-theme="dark"] .appointment-item {
+      border-bottom: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .appointment-item:hover,
+    [data-theme="dark"] .appointment-item:hover {
+      background-color: #232e42 !important;
+    }
+
+    body.dark-mode .appointment-avatar,
+    body.dark-mode .profile-avatar-lg,
+    [data-theme="dark"] .appointment-avatar,
+    [data-theme="dark"] .profile-avatar-lg {
+      background: #232e42 !important;
+      color: #6f8fff !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .appointment-item:hover .appointment-avatar,
+    [data-theme="dark"] .appointment-item:hover .appointment-avatar {
+      background: rgba(42, 107, 255, 0.2) !important;
+      color: #38bdf8 !important;
+      border-color: rgba(42, 107, 255, 0.4) !important;
+    }
+
+    /* Day Cards & Weekly Schedule Slots */
+    body.dark-mode .day-card,
+    [data-theme="dark"] .day-card {
+      background-color: #232e42 !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .day-card .day,
+    [data-theme="dark"] .day-card .day {
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .day-card .time,
+    body.dark-mode .day-card .slot-count,
+    [data-theme="dark"] .day-card .time,
+    [data-theme="dark"] .day-card .slot-count {
+      color: #94a3b8 !important;
+    }
+
+    /* Status Badges - Beautiful Glowing Pills in Dark Mode */
+    body.dark-mode .status-badge,
+    [data-theme="dark"] .status-badge {
+      background: rgba(35, 46, 66, 0.8) !important;
+      color: #94a3b8 !important;
+      border: 1px solid #2a3a52 !important;
+    }
+
+    body.dark-mode .status-badge.completed,
+    body.dark-mode .status-badge.active,
+    body.dark-mode .status-badge.approved,
+    [data-theme="dark"] .status-badge.completed,
+    [data-theme="dark"] .status-badge.active,
+    [data-theme="dark"] .status-badge.approved {
+      background: rgba(16, 185, 129, 0.15) !important;
+      color: #34d399 !important;
+      border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    }
+
+    body.dark-mode .status-badge.pending,
+    [data-theme="dark"] .status-badge.pending {
+      background: rgba(245, 158, 11, 0.15) !important;
+      color: #fbbf24 !important;
+      border: 1px solid rgba(245, 158, 11, 0.3) !important;
+    }
+
+    body.dark-mode .status-badge.cancelled,
+    body.dark-mode .status-badge.rejected,
+    body.dark-mode .status-badge.inactive,
+    [data-theme="dark"] .status-badge.cancelled,
+    [data-theme="dark"] .status-badge.rejected,
+    [data-theme="dark"] .status-badge.inactive {
+      background: rgba(239, 68, 68, 0.15) !important;
+      color: #f87171 !important;
+      border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    }
+
+    body.dark-mode .status-badge.confirmed,
+    [data-theme="dark"] .status-badge.confirmed {
+      background: rgba(42, 107, 255, 0.15) !important;
+      color: #6f8fff !important;
+      border: 1px solid rgba(42, 107, 255, 0.3) !important;
+    }
+
+    /* Date Badges & Role Badges */
+    body.dark-mode .date-badge,
+    [data-theme="dark"] .date-badge {
+      background: #232e42 !important;
+      border: 1px solid #2a3a52 !important;
+      color: #94a3b8 !important;
+    }
+
+    body.dark-mode .role-badge,
+    [data-theme="dark"] .role-badge {
+      background: rgba(42, 107, 255, 0.15) !important;
+      color: #6f8fff !important;
+      border: 1px solid rgba(42, 107, 255, 0.3) !important;
+    }
+
+    /* Modals & Overlays */
+    body.dark-mode .modal-overlay,
+    body.dark-mode .auth-overlay,
+    [data-theme="dark"] .modal-overlay,
+    [data-theme="dark"] .auth-overlay {
+      background: rgba(15, 23, 36, 0.85) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #d4e2fc;
+      background: #f0f4fe;
+      color: #2a6bff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 15px;
+      margin-right: 8px;
+    }
+    .theme-toggle-btn:hover {
+      transform: scale(1.08);
+    }
+    body.dark-mode .theme-toggle-btn,
+    [data-theme="dark"] .theme-toggle-btn {
+      background: #232e42 !important;
+      color: #fbbf24 !important;
+      border-color: #2a3a52 !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    }
+    /* Digital Prescription Workspace Styling & Dark Mode */
+    .prescription-paper-sheet {
+      transition: all 0.3s ease;
+    }
+    .rx-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d4e2fc;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #0a1a3a;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .rx-input:focus {
+      border-color: #2a6bff;
+      box-shadow: 0 0 0 3px rgba(42, 107, 255, 0.15);
+    }
+    body.dark-mode .prescription-paper-sheet,
+    [data-theme="dark"] .prescription-paper-sheet {
+      background: #121927 !important;
+      border-color: #2a3a52 !important;
+      color: #f8fafc !important;
+      box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    body.dark-mode #rxHeaderInfoGrid,
+    [data-theme="dark"] #rxHeaderInfoGrid {
+      background: #162030 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #rxHeaderInfoGrid div,
+    [data-theme="dark"] #rxHeaderInfoGrid div {
+      border-right-color: #2a3a52 !important;
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #rxDocName,
+    body.dark-mode #rxPatName,
+    [data-theme="dark"] #rxDocName,
+    [data-theme="dark"] #rxPatName {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #rxMedicinesTable thead tr,
+    [data-theme="dark"] #rxMedicinesTable thead tr {
+      background: #162030 !important;
+      border-bottom-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #rxMedicinesTable th,
+    [data-theme="dark"] #rxMedicinesTable th {
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-mode #rxMedicinesTable td,
+    [data-theme="dark"] #rxMedicinesTable td {
+      border-bottom-color: #2a3a52 !important;
+    }
+
+    body.dark-mode .rx-input,
+    [data-theme="dark"] .rx-input {
+      background: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+
+    body.dark-mode #rxNotesInput,
+    [data-theme="dark"] #rxNotesInput {
+      background: #162030 !important;
+      color: #f8fafc !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #rxSigBox,
+    [data-theme="dark"] #rxSigBox {
+      background: #1a2332 !important;
+      border-color: #2a3a52 !important;
+    }
+
+    body.dark-mode #rxBackBtn,
+    [data-theme="dark"] #rxBackBtn {
+      background: #1a2332 !important;
+      color: #f8fafc !important;
+      border-color: #2a3a52 !important;
+    }
+
+</style>
 </head>
 <body>
 
 <div class="app-container" id="appContainer">
 
   <!-- ===== DOCTOR DASHBOARD ===== -->
-  <div class="dashboard-container" id="doctorDashboard">
+  <div class="dashboard-container active" id="doctorDashboard">
     <div class="topbar">
-      <div class="logo-area" onclick="window.location.href='../landing/landing.html'" style="cursor:pointer;">
-        <div class="logo-icon">D<span style="font-size:14px;">X</span>C</div>
-        <div class="logo-text">Doc<span class="brand-x">X</span>Care</div>
-      </div>
-      <div class="topbar-right"><span class="role-badge"><i class="fas fa-user-md"></i> Doctor</span><div class="avatar"><img src="" alt="doctor" /><span class="name"></span></div><span class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</span></div>
+      <a href="../landing/landing page.html" class="logo-area" style="text-decoration:none; cursor:pointer;" onclick="event.preventDefault(); window.location.href='../landing/landing page.html';"><div class="logo-icon">D<span style="font-size:14px;">X</span>C</div><div class="logo-text">Doc<span class="brand-x">X</span>Care</div></a>
+      <div class="topbar-right">
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button><span class="role-badge"><i class="fas fa-user-md"></i> Doctor</span><div class="avatar"><img src="" alt="doctor" /><span class="name"></span></div><span class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</span></div>
     </div>
     <div class="main-grid">
       <div class="sidebar">
-        <div class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</div>
-        <div class="nav-item"><i class="fas fa-calendar-check"></i> Appointments <span class="badge" id="docBadgeAppt">0</span></div>
-        <div class="nav-item"><i class="fas fa-users"></i> My Patients</div>
-        <div class="nav-item"><i class="fas fa-clock"></i> Schedule</div>
+        <div class="nav-item active" data-view="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+        <div class="nav-item" data-view="appointments"><i class="fas fa-calendar-check"></i> Appointments <span class="badge" id="docBadgeAppt">0</span></div>
+        <div class="nav-item" data-view="messages"><i class="fas fa-comments"></i> Messages <span class="badge" id="docBadgeMsg" style="display:none; background:#e74c3c;">0</span></div>
+        <div class="nav-item" data-view="patients"><i class="fas fa-users"></i> My Patients</div>
+        <div class="nav-item" data-view="schedule"><i class="fas fa-clock"></i> Schedule</div>
         <div class="sidebar-divider"></div>
-        <div class="sidebar-label">Profile</div>
-        <div class="nav-item"><i class="fas fa-user-circle"></i> My Profile</div>
-        <div class="nav-item"><i class="fas fa-cog"></i> Settings</div>
-        <div class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</div>
+        <div class="sidebar-label">Account</div>
+        <div class="nav-item" data-view="profile"><i class="fas fa-user-circle"></i> My Profile</div>
+        <div class="nav-item" data-view="settings"><i class="fas fa-cog"></i> Settings</div>
+        <div class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
       </div>
       <div class="content">
+        <!-- DASHBOARD VIEW -->
+        <div class="dashboard-view" id="view-dashboard">
         <div class="page-header"><h1>Dashboard <small id="doctorWelcome"></small></h1><div class="date-badge"><i class="far fa-calendar-alt"></i> <span class="current-date"></span></div></div>
         <div class="stat-grid">
           <div class="stat-card"><div class="stat-title"><i class="fas fa-calendar-day"></i> Today's App.</div><div class="stat-number"><span id="docTodayApp">0</span></div><div class="stat-sub"><i class="fas fa-check-circle" style="color:#27ae60;"></i> <span id="docSubToday"></span></div><div class="stat-icon"><i class="fas fa-calendar-check"></i></div></div>
@@ -1360,7 +2205,278 @@
             <div style="margin-top:10px;background:#f5f9ff;border-radius:12px;padding:10px 14px;border:1px solid #e6edf8;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;transition:all 0.3s;" onmouseover="this.style.borderColor='#2a6bff';this.style.boxShadow='0 4px 12px -6px rgba(42,107,255,0.06)';" onmouseout="this.style.borderColor='#e6edf8';this.style.boxShadow='none';"><span><i class="fas fa-check-circle" style="color:#27ae60;"></i> Available: 34 slots</span><span><i class="fas fa-clock" style="color:#2a6bff;"></i> Next: Mon, 9:00 AM</span></div>
           </div>
         </div>
-        <div class="status-bar"><span class="item"><i class="fas fa-circle" style="color:#27ae60; font-size:10px;"></i> Practice online</span><span class="item"><i class="fas fa-clock" style="color:#f39c12;"></i> 3 pending approvals</span><span class="item"><i class="fas fa-calendar-check" style="color:#2a6bff;"></i> 6 today</span><span class="item"><i class="fas fa-bell" style="color:#e74c3c;"></i> <span id="notificationCount">0</span> notifications</span></div>
+          </div><!-- /view-dashboard -->
+
+        <!-- APPOINTMENTS VIEW -->
+        <div class="dashboard-view" id="view-appointments" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-calendar-check" style="color:#2a6bff;"></i> Appointments Manager</h1>
+          </div>
+          <div class="card">
+            <div id="doctorAppointmentsContainerFull"></div>
+          </div>
+        </div>
+
+        <!-- MY PATIENTS VIEW -->
+        <div class="dashboard-view" id="view-patients" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-users" style="color:#2a6bff;"></i> My Patients Directory</h1>
+          </div>
+          <div class="card">
+            <div id="doctorRecentPatientsContainerFull"></div>
+          </div>
+        </div>
+
+        <!-- MESSAGES VIEW -->
+        <div class="dashboard-view" id="view-messages" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-comments" style="color:#2a6bff;"></i> Patient Messages & Consultations</h1>
+          </div>
+          <div class="card" style="padding: 0; overflow: hidden; display: flex; height: 650px; border-radius: 24px; border: 1px solid #e6edf8;">
+            <!-- Left Sidebar: Conversations List -->
+            <div style="width: 340px; border-right: 1px solid #e6edf8; display: flex; flex-direction: column; background: #fcfdfe;" id="docConvSidebar">
+              <div style="padding: 16px; border-bottom: 1px solid #e6edf8;">
+                <div style="position: relative;">
+                  <i class="fas fa-search" style="position: absolute; left: 14px; top: 12px; color: #7a8fa8; font-size: 13px;"></i>
+                  <input type="text" id="docMsgSearch" placeholder="Search patient or appt #" style="width: 100%; padding: 10px 12px 10px 36px; border-radius: 30px; border: 1px solid #d4e2fc; outline: none; font-size: 13px; background: white;" onkeyup="filterDoctorConversations()" />
+                </div>
+              </div>
+              <div id="docConversationsList" style="flex: 1; overflow-y: auto; padding: 10px;">
+              </div>
+            </div>
+            <!-- Right Pane: Active Conversation & Chat Stream -->
+            <div style="flex: 1; display: flex; flex-direction: column; background: #ffffff;" id="docChatPane">
+              <div id="docChatEmptyState" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #7a8fa8; text-align: center; padding: 40px;">
+                <div style="width: 80px; height: 80px; background: #e0ebfe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #2a6bff; margin-bottom: 16px;">
+                  <i class="fas fa-comments"></i>
+                </div>
+                <h3 style="color: #0a1a3a; font-weight: 700; margin-bottom: 6px;">Patient Communications</h3>
+                <p style="font-size: 14px; max-width: 320px;">Select a conversation from the list to reply to patient inquiries for their booked appointments.</p>
+              </div>
+
+              <div id="docChatBox" style="display: none; flex-direction: column; height: 100%;">
+                <div style="padding: 14px 20px; border-bottom: 1px solid #e6edf8; background: #f8fafc;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                      <div style="width: 42px; height: 42px; background: #2a6bff; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;" id="docChatPatInitials">PT</div>
+                      <div>
+                        <div style="font-weight: 700; color: #0a1a3a; font-size: 15px;" id="docChatPatName">Patient Name</div>
+                        <div style="font-size: 12px; color: #7a8fa8; font-weight: 500;" id="docChatPatEmail">email@example.com</div>
+                      </div>
+                    </div>
+                    <div id="docChatApptBadge"></div>
+                  </div>
+                  <!-- Appointment Context Banner -->
+                  <div style="background: rgba(42, 107, 255, 0.06); border: 1px solid rgba(42, 107, 255, 0.15); border-radius: 12px; padding: 8px 14px; font-size: 12px; color: #1a2f4a; display: flex; align-items: center; justify-content: space-between; gap: 10px;" id="docApptContextBanner">
+                    <div><i class="far fa-calendar-alt" style="color: #2a6bff; margin-right: 4px;"></i> Appointment #<strong id="docBannerApptId">--</strong> on <strong id="docBannerDate">--</strong> at <strong id="docBannerTime">--</strong></div>
+                    <div><i class="fas fa-notes-medical" style="color: #2a6bff; margin-right: 4px;"></i> Reason: <span id="docBannerReason">--</span></div>
+                  </div>
+                </div>
+
+                <div id="docMessagesStream" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #fcfdfe;">
+                </div>
+
+                <div style="padding: 14px 20px; border-top: 1px solid #e6edf8; background: #ffffff;">
+                  <form id="docSendMsgForm" onsubmit="event.preventDefault(); sendDoctorMessage();" style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="docMsgInput" placeholder="Type a response to your patient..." style="flex: 1; padding: 12px 18px; border-radius: 30px; border: 1px solid #d4e2fc; outline: none; font-size: 14px; background: #f8fafc;" />
+                    <button type="submit" style="padding: 12px 22px; border-radius: 30px; border: none; background: linear-gradient(135deg, #2a6bff, #6f8fff); color: white; font-weight: 600; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px -3px rgba(42, 107, 255, 0.4);">
+                      <span>Reply</span> <i class="fas fa-paper-plane" style="font-size: 12px;"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCHEDULE VIEW -->
+        <div class="dashboard-view" id="view-schedule" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-clock" style="color:#2a6bff;"></i> Weekly Slot Availability</h1>
+          </div>
+          <div class="card">
+            <div id="doctorWeeklyScheduleContainerFull"></div>
+          </div>
+        </div>
+
+        <!-- PROFILE VIEW -->
+        <div class="dashboard-view" id="view-profile" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-user-md" style="color:#2a6bff;"></i> Doctor Profile</h1>
+          </div>
+          <div class="card" style="max-width:650px;">
+            <form id="doctorProfileForm" onsubmit="event.preventDefault(); saveDoctorProfile();">
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div><label style="font-weight:600; font-size:13px;">Full Name</label><input type="text" id="docProfileName" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc;" /></div>
+                <div><label style="font-weight:600; font-size:13px;">Email Address</label><input type="email" id="docProfileEmail" readonly style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc; background:#f0f4fe;" /></div>
+                <div><label style="font-weight:600; font-size:13px;">Phone</label><input type="text" id="docProfilePhone" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc;" /></div>
+                <div><label style="font-weight:600; font-size:13px;">Specialization</label>
+                  <select id="docProfileSpecialization" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc; background:#fff;">
+                    <option value="">Select Specialization</option>
+                  </select>
+                </div>
+                <div style="display:flex; gap:10px;">
+                  <div style="flex:1;"><label style="font-weight:600; font-size:13px;">Years of Experience</label><input type="number" id="docProfileExperience" min="0" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc;" /></div>
+                  <div style="flex:1;"><label style="font-weight:600; font-size:13px;">Consultation Fee (₹)</label><input type="number" id="docProfileFees" min="0" step="0.01" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc;" /></div>
+                </div>
+                <div><label style="font-weight:600; font-size:13px;">Hospital / Clinic Name</label><input type="text" id="docProfileHospital" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc;" /></div>
+                <div><label style="font-weight:600; font-size:13px;">Availability</label>
+                  <select id="docProfileAvailability" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d4e2fc; background:#fff;">
+                    <option value="Both">Both (Online & Offline)</option>
+                    <option value="Online">Online Only</option>
+                    <option value="Offline">Offline Only</option>
+                  </select>
+                </div>
+                <button type="submit" id="docProfileSaveBtn" style="padding:12px; border-radius:30px; border:none; background:linear-gradient(135deg,#2a6bff,#6f8fff); color:white; font-weight:600; cursor:pointer; margin-top:10px; font-size:14px; transition:all 0.3s;"><i class="fas fa-save"></i> Save Profile Changes</button>
+                <div id="docProfileMsg" style="text-align:center; font-size:13px; color:#27ae60; display:none;"><i class="fas fa-check-circle"></i> Profile updated successfully!</div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- SETTINGS VIEW -->
+        <div class="dashboard-view" id="view-settings" style="display:none;">
+          <div class="page-header">
+            <h1><i class="fas fa-cog" style="color:#2a6bff;"></i> Settings</h1>
+          </div>
+          <div class="card" style="max-width:500px;">
+            <h3>App Appearance</h3>
+            <p style="font-size:13px; color:#666; margin-bottom:15px;">Choose your preferred display theme.</p>
+            <div style="display:flex; gap:10px;">
+              <button onclick="setTheme('light')" style="flex:1; padding:12px; border-radius:12px; border:1px solid #d4e2fc; background:#fff; cursor:pointer; font-weight:600;"><i class="fas fa-sun" style="color:#f39c12;"></i> Light Mode</button>
+              <button onclick="setTheme('dark')" style="flex:1; padding:12px; border-radius:12px; border:1px solid #334155; background:#1e293b; color:#fff; cursor:pointer; font-weight:600;"><i class="fas fa-moon" style="color:#fbbf24;"></i> Dark Mode</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIGITAL PRESCRIPTION WORKSPACE VIEW -->
+        <div class="dashboard-view" id="view-prescription-workspace" style="display:none;">
+          <!-- Workspace Control Bar -->
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button onclick="closePrescriptionWorkspace()" style="padding:10px 18px; border-radius:30px; border:1px solid #d4e2fc; background:white; color:#0a1a3a; font-weight:600; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(0,0,0,0.04);" id="rxBackBtn">
+                <i class="fas fa-arrow-left"></i> Back to Appointments
+              </button>
+              <span id="rxStatusBadge" style="background:#e0ebfe; color:#2a6bff; padding:6px 14px; border-radius:20px; font-weight:700; font-size:12px; border:1px solid #c8daf5;"><i class="fas fa-edit"></i> Editing Draft</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;" id="rxActionButtonsGroup">
+              <button onclick="savePrescriptionDraft()" id="rxSaveDraftBtn" style="padding:10px 20px; border-radius:30px; border:1px solid #2a6bff; background:white; color:#2a6bff; font-weight:700; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(42,107,255,0.15);">
+                <i class="fas fa-save"></i> Save Draft
+              </button>
+              <button onclick="publishPrescription()" id="rxPublishBtn" style="padding:10px 24px; border-radius:30px; border:none; background:linear-gradient(135deg, #27ae60, #2ecc71); color:white; font-weight:700; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 4px 14px rgba(39,174,96,0.3);">
+                <i class="fas fa-check-circle"></i> Publish Prescription
+              </button>
+            </div>
+          </div>
+
+          <!-- Centered Authentic Hospital Prescription Sheet Document -->
+          <div class="card prescription-paper-sheet" style="max-width: 880px; margin: 0 auto 40px auto; padding: 48px; border-radius: 20px; background: #ffffff; box-shadow: 0 20px 60px -15px rgba(10, 26, 58, 0.08), 0 0 1px rgba(0,0,0,0.1); border: 1px solid #e6edf8; position: relative;">
+
+            <!-- Document Header Letterhead -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2a6bff; padding-bottom: 24px; margin-bottom: 24px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                  <div style="width: 40px; height: 40px; background: #2a6bff; color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;">D<span style="font-size: 12px;">X</span>C</div>
+                  <span style="font-size: 22px; font-weight: 800; color: #0a1a3a; letter-spacing: -0.5px;">Doc<span style="color: #2a6bff;">X</span>Care</span>
+                </div>
+                <div style="font-size: 12px; color: #7a8fa8; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Official Medical Consultation Record</div>
+              </div>
+
+              <div style="text-align: right;">
+                <div style="font-size: 18px; font-weight: 800; color: #2a6bff; letter-spacing: 0.5px;" id="rxDocRxNumber">RX-2026-XXXX</div>
+                <div style="font-size: 12px; color: #4a5568; font-weight: 600; margin-top: 4px;" id="rxDocDate">Date: --</div>
+                <div style="font-size: 11px; color: #7a8fa8; margin-top: 2px;">Appt #<strong id="rxDocApptId">--</strong></div>
+              </div>
+            </div>
+
+            <!-- Doctor & Patient Info Grid (Read-Only) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: #f8fafc; border: 1px solid #e6edf8; border-radius: 16px; padding: 20px; margin-bottom: 28px;" id="rxHeaderInfoGrid">
+              <!-- Doctor Information -->
+              <div style="border-right: 1px dashed #d4e2fc; padding-right: 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #2a6bff; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;"><i class="fas fa-user-md"></i> Prescribing Practitioner</div>
+                <div style="font-size: 16px; font-weight: 700; color: #0a1a3a;" id="rxDocName">Dr. Name</div>
+                <div style="font-size: 13px; color: #4a5568; font-weight: 500; margin-top: 2px;" id="rxDocSpec">Specialization</div>
+                <div style="font-size: 12px; color: #7a8fa8; margin-top: 4px;" id="rxDocHospital"><i class="fas fa-hospital"></i> Hospital Name</div>
+              </div>
+
+              <!-- Patient Information -->
+              <div>
+                <div style="font-size: 11px; font-weight: 700; color: #2a6bff; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;"><i class="fas fa-user"></i> Patient Details</div>
+                <div style="font-size: 16px; font-weight: 700; color: #0a1a3a;" id="rxPatName">Patient Name</div>
+                <div style="font-size: 13px; color: #4a5568; margin-top: 2px;">
+                  Age: <strong id="rxPatAge">--</strong> Yrs &nbsp;|&nbsp; Gender: <strong id="rxPatGender">--</strong>
+                </div>
+                <div style="font-size: 12px; color: #7a8fa8; margin-top: 4px;" id="rxPatEmail"><i class="fas fa-envelope"></i> email@example.com</div>
+              </div>
+            </div>
+
+            <!-- Rx Symbol & Medicines Section -->
+            <div style="margin-bottom: 32px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-size: 28px; font-weight: 900; color: #2a6bff; font-family: serif; line-height: 1;">℞</span>
+                  <span style="font-size: 16px; font-weight: 700; color: #0a1a3a;">Prescribed Medications</span>
+                </div>
+                <button onclick="addRxMedicineRow()" id="rxAddMedBtn" style="padding: 7px 16px; border-radius: 20px; border: 1px solid #2a6bff; background: #f0f4fe; color: #2a6bff; font-weight: 700; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                  <i class="fas fa-plus"></i> Add Medicine
+                </button>
+              </div>
+
+              <!-- Medicine Document Table -->
+              <div style="border: 1px solid #e6edf8; border-radius: 14px; overflow: hidden; background: white;">
+                <table style="width: 100%; border-collapse: collapse;" id="rxMedicinesTable">
+                  <thead>
+                    <tr style="background: #f8fafc; border-bottom: 2px solid #e6edf8;">
+                      <th style="padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 700; color: #4a5568;">Medicine Name</th>
+                      <th style="padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 700; color: #4a5568; width: 110px;">Dosage</th>
+                      <th style="padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 700; color: #4a5568; width: 140px;">Frequency</th>
+                      <th style="padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 700; color: #4a5568; width: 110px;">Duration</th>
+                      <th style="padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 700; color: #4a5568;">Instructions</th>
+                      <th style="padding: 12px 14px; text-align: center; font-size: 12px; font-weight: 700; color: #4a5568; width: 44px;" class="rx-action-col"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="rxMedicinesTbody">
+                    <!-- Dynamic Inline Rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- General Advice & Follow-up Notes -->
+            <div style="margin-bottom: 32px;">
+              <div style="font-size: 14px; font-weight: 700; color: #0a1a3a; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-clipboard-list" style="color: #2a6bff;"></i> Lifestyle Advice & Follow-up Notes
+              </div>
+              <textarea id="rxNotesInput" placeholder="Write dietary advice, follow-up date, or general health observations..." style="width: 100%; min-height: 100px; padding: 14px 16px; border-radius: 14px; border: 1px solid #e6edf8; outline: none; font-size: 14px; line-height: 1.5; color: #0a1a3a; background: #fcfdfe; resize: vertical; font-family: inherit; transition: border-color 0.2s;" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+            </div>
+
+            <!-- Footer & Doctor Signature Pad -->
+            <div style="border-top: 2px solid #e6edf8; padding-top: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px;">
+              <div style="font-size: 11px; color: #7a8fa8; max-width: 300px;">
+                <i class="fas fa-shield-alt" style="color: #2a6bff;"></i> Verified Digital Prescription.<br>Valid without physical stamp when signed by registered doctor.
+              </div>
+
+              <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                <div style="font-size: 12px; font-weight: 700; color: #4a5568; margin-bottom: 6px;">Doctor's Signature</div>
+                
+                <!-- Signature Canvas Area -->
+                <div style="position: relative; border: 1px solid #d4e2fc; border-radius: 12px; background: #ffffff; width: 260px; height: 100px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);" id="rxSigBox">
+                  <canvas id="rxSigCanvas" width="260" height="100" style="cursor: crosshair; touch-action: none; width: 100%; height: 100%;"></canvas>
+                  <img id="rxSigImage" src="" alt="Doctor Signature" style="display: none; width: 100%; height: 100%; object-fit: contain; padding: 6px;" />
+                </div>
+
+                <div style="margin-top: 6px; display: flex; gap: 10px;" id="rxSigControls">
+                  <button onclick="clearRxSignature()" style="font-size: 11px; color: #e74c3c; background: transparent; border: none; cursor: pointer; font-weight: 600;">
+                    <i class="fas fa-eraser"></i> Clear Signature
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      <div class="status-bar"><span class="item"><i class="fas fa-circle" style="color:#27ae60; font-size:10px;"></i> Practice online</span><span class="item"><i class="fas fa-clock" style="color:#f39c12;"></i> 3 pending approvals</span><span class="item"><i class="fas fa-calendar-check" style="color:#2a6bff;"></i> 6 today</span><span class="item"><i class="fas fa-bell" style="color:#e74c3c;"></i> <span id="notificationCount">0</span> notifications</span></div>
       </div>
     </div>
   </div>
@@ -1374,6 +2490,42 @@
 
   (function() {
     'use strict';
+
+    window.escapeHtml = function(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    };
+
+    window.openChatFromAppointment = function(appointmentId) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
+      const msgNav = document.querySelector('.sidebar .nav-item[data-view="messages"]');
+      if (msgNav) msgNav.classList.add('active');
+
+      document.querySelectorAll('.dashboard-view').forEach(v => v.style.display = 'none');
+      const msgView = document.getElementById('view-messages');
+      if (msgView) msgView.style.display = 'block';
+
+      fetch('http://127.0.0.1:8000/api/conversations/', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(convs => {
+        window.docConversations = convs;
+        if (typeof renderDoctorConversationsList === 'function') renderDoctorConversationsList(convs);
+        const targetConv = convs.find(c => c.appointment === appointmentId);
+        if (targetConv && typeof openDoctorConversation === 'function') {
+          openDoctorConversation(targetConv.conversation_id);
+        }
+      });
+    };
 
     // ---------- DOM refs ----------
     const authOverlay = document.getElementById('authOverlay');
@@ -1423,12 +2575,12 @@
         authTabs.forEach(t => t.classList.remove('active'));
         this.classList.add('active');
         isLoginMode = this.dataset.mode === 'login';
-        loginForm.style.display = isLoginMode ? 'block' : 'none';
-        registerForm.style.display = isLoginMode ? 'none' : 'block';
-        authSub.textContent = isLoginMode ? 'Sign in to your account' : 'Create your account';
+        if (loginForm) loginForm.style.display = isLoginMode ? 'block' : 'none';
+        if (registerForm) registerForm.style.display = isLoginMode ? 'none' : 'block';
+        if (authSub) authSub.textContent = isLoginMode ? 'Sign in to your account' : 'Create your account';
 
-         const notifEls = document.querySelectorAll('#notificationCount');
-         notifEls.forEach(el => el.textContent = data.notifications || 0);
+        const notifEls = document.querySelectorAll('#notificationCount');
+        notifEls.forEach(el => el.textContent = (typeof data !== 'undefined' ? data.notifications : 0) || 0);
 
       });
     });
@@ -1502,16 +2654,16 @@
                 localStorage.setItem('token', body.token);
                 localStorage.setItem('role', body.role);
                 
-                authOverlay.classList.add('hidden');
-                allDashboards.forEach(d => d.classList.remove('active'));
+                if(authOverlay) authOverlay.classList.add('hidden');
+                allDashboards.forEach(d => { if(d) d.classList.remove('active'); });
                 
                 if (body.role === 'patient') {
-                  patientDash.classList.add('active');
+                  if(patientDash) patientDash.classList.add('active');
                   initPatientCalendar();
                 } else if (body.role === 'doctor') {
-                  doctorDash.classList.add('active');
+                  if(doctorDash) doctorDash.classList.add('active');
                 } else if (body.role === 'admin') {
-                  adminDash.classList.add('active');
+                  if(adminDash) adminDash.classList.add('active');
                   
                 }
                 
@@ -1550,16 +2702,16 @@
           localStorage.setItem('token', body.token);
           localStorage.setItem('role', body.role);
           
-          authOverlay.classList.add('hidden');
-          allDashboards.forEach(d => d.classList.remove('active'));
+          if(authOverlay) authOverlay.classList.add('hidden');
+          allDashboards.forEach(d => { if(d) d.classList.remove('active'); });
 
           if (role === 'patient') {
-            patientDash.classList.add('active');
+            if(patientDash) patientDash.classList.add('active');
             initPatientCalendar();
           } else if (role === 'doctor') {
-            doctorDash.classList.add('active');
+            if(doctorDash) doctorDash.classList.add('active');
           } else if (role === 'admin') {
-            adminDash.classList.add('active');
+            if(adminDash) adminDash.classList.add('active');
             
           }
           
@@ -1575,6 +2727,177 @@
     }
 
     // ---------- FETCH DASHBOARD DATA ----------
+    
+    
+    // ===== THEME MANAGEMENT =====
+    function initTheme() {
+      const saved = localStorage.getItem('docxcare-theme');
+      const btn = document.getElementById('themeToggleBtn');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.body.classList.add('dark-mode');
+        if (btn) btn.innerHTML = '<i class="fas fa-sun"></i>';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.body.classList.remove('dark-mode');
+        if (btn) btn.innerHTML = '<i class="fas fa-moon"></i>';
+      }
+    }
+    window.setTheme = function(mode) {
+      localStorage.setItem('docxcare-theme', mode);
+      initTheme();
+    };
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('dark-mode') || document.documentElement.getAttribute('data-theme') === 'dark';
+        window.setTheme(isDark ? 'light' : 'dark');
+      });
+    }
+    initTheme();
+
+    
+    // ===== POPULATE DOCTOR SUB-VIEWS ON SWITCH =====
+    function populateDoctorSubViews() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const headers = { 'Authorization': 'Bearer ' + token };
+
+      // Appointments Full
+      fetch('http://127.0.0.1:8000/api/appointments/', { headers })
+      .then(r => r.json())
+      .then(appts => {
+        // Full Appointments Table
+        const fullContainer = document.getElementById('doctorAppointmentsContainerFull');
+        if (fullContainer) {
+          if (appts.length === 0) {
+            fullContainer.innerHTML = '<p style="padding:20px; text-align:center; color:#666;">No appointments found.</p>';
+          } else {
+            let h = '<table style="width:100%; border-collapse:collapse;"><thead><tr><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Patient</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Date & Time</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Reason</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Status</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Actions</th></tr></thead><tbody>';
+            appts.forEach(a => {
+              const statusColor = a.status === 'Completed' ? 'color:#27ae60' : (a.status === 'Pending' ? 'color:#f39c12' : (a.status === 'Cancelled' || a.status === 'Rejected' ? 'color:#e74c3c' : 'color:#2a6bff'));
+              let actions = '';
+              if (a.status === 'Pending') {
+                actions = `<button onclick="updateStatus(${a.appointment_id}, 'Approved')" style="padding:4px 10px; border-radius:12px; border:none; background:#27ae60; color:#fff; cursor:pointer; font-size:11px; margin-right:4px;">Approve</button>` +
+                  `<button onclick="updateStatus(${a.appointment_id}, 'Rejected')" style="padding:4px 10px; border-radius:12px; border:none; background:#e74c3c; color:#fff; cursor:pointer; font-size:11px;">Reject</button>`;
+              } else if (a.status === 'Approved' || a.status === 'Completed') {
+                actions = `<button onclick="updateStatus(${a.appointment_id}, 'Completed')" style="padding:4px 10px; border-radius:12px; border:none; background:#2a6bff; color:#fff; cursor:pointer; font-size:11px;">Complete</button>` +
+                  `<button onclick="openPrescriptionWorkspace(${a.appointment_id})" style="padding:4px 10px; border-radius:12px; border:none; background:linear-gradient(135deg, #10b981, #059669); color:#fff; cursor:pointer; font-size:11px; font-weight:600; margin-left:4px;" title="Digital Prescription Workspace"><i class="fas fa-file-prescription"></i> Prescription</button>`;
+              }
+              actions += `<button onclick="openChatFromAppointment(${a.appointment_id})" style="padding:4px 10px; border-radius:12px; border:none; background:#e0ebfe; color:#2a6bff; cursor:pointer; font-size:11px; font-weight:600; margin-left:4px;"><i class="fas fa-comment-alt"></i> Chat</button>`;
+
+              h += '<tr><td style="padding:12px; border-bottom:1px solid #f0f4fe;"><strong>' + (a.patient_name || 'N/A') + '</strong></td>' +
+                '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (a.appointment_date || '') + ' ' + (a.appointment_time || '') + '</td>' +
+                '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (a.reason || 'N/A') + '</td>' +
+                '<td style="padding:12px; border-bottom:1px solid #f0f4fe;"><span style="font-weight:600; ' + statusColor + ';">' + a.status + '</span></td>' +
+                '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + actions + '</td></tr>';
+            });
+            h += '</tbody></table>';
+            fullContainer.innerHTML = h;
+          }
+        }
+
+        if (typeof loadDoctorConversations === 'function') {
+          loadDoctorConversations();
+        }
+
+        // Patients Directory
+        const patientsContainer = document.getElementById('doctorRecentPatientsContainerFull');
+        if (patientsContainer) {
+          const patientMap = {};
+          appts.forEach(a => {
+            if (a.patient_name && !patientMap[a.patient_name]) {
+              patientMap[a.patient_name] = { name: a.patient_name, phone: a.patient_phone || 'N/A', lastVisit: a.appointment_date, status: a.status };
+            }
+          });
+          const patients = Object.values(patientMap);
+          if (patients.length === 0) {
+            patientsContainer.innerHTML = '<p style="padding:20px; text-align:center; color:#666;">No patients found in your records.</p>';
+          } else {
+            let h = '<table style="width:100%; border-collapse:collapse;"><thead><tr><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Patient</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Phone</th><th style="text-align:left; padding:12px; border-bottom:2px solid #e6edf8; font-size:13px;">Last Visit</th></tr></thead><tbody>';
+            patients.forEach(p => {
+              const initials = p.name.substring(0,2).toUpperCase();
+              h += '<tr><td style="padding:12px; border-bottom:1px solid #f0f4fe;"><div style="display:flex; align-items:center; gap:10px;"><div class="profile-avatar-lg" style="width:36px; height:36px; font-size:13px;">' + initials + '</div><strong>' + p.name + '</strong></div></td>' +
+                '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + p.phone + '</td>' +
+                '<td style="padding:12px; border-bottom:1px solid #f0f4fe;">' + (p.lastVisit || 'N/A') + '</td></tr>';
+            });
+            h += '</tbody></table>';
+            patientsContainer.innerHTML = h;
+          }
+        }
+
+        // Weekly Schedule Full
+        const scheduleContainer = document.getElementById('doctorWeeklyScheduleContainerFull');
+        if (scheduleContainer) {
+          const dayCounts = {0:0, 1:0, 2:0, 3:0, 4:0, 5:0, 6:0};
+          appts.forEach(a => {
+            if (a.appointment_date && a.status === 'Approved') {
+              const d = new Date(a.appointment_date);
+              const now = new Date();
+              const diffDays = Math.ceil((d - now) / (1000*60*60*24));
+              if (diffDays >= 0 && diffDays <= 7) { dayCounts[d.getDay()]++; }
+            }
+          });
+          const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+          let h = '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px;">';
+          for (let i = 0; i < 7; i++) {
+            const isToday = new Date().getDay() === i;
+            const border = isToday ? 'border:2px solid #2a6bff;' : 'border:1px solid #e6edf8;';
+            h += '<div style="padding:16px; border-radius:12px; text-align:center; ' + border + ' background:' + (isToday ? '#f0f4fe' : '#fff') + ';">' +
+              '<div style="font-weight:700; font-size:14px; margin-bottom:6px;">' + days[i] + '</div>' +
+              '<div style="font-size:24px; font-weight:700; color:#2a6bff;">' + dayCounts[i] + '</div>' +
+              '<div style="font-size:11px; color:#666;">appointments</div></div>';
+          }
+          h += '</div>';
+          scheduleContainer.innerHTML = h;
+        }
+      });
+
+      // Profile - load specializations dropdown and populate form
+      fetch('http://127.0.0.1:8000/api/specializations/')
+      .then(r => r.json())
+      .then(data => {
+        const sel = document.getElementById('docProfileSpecialization');
+        if (sel) {
+          let h = '<option value="">Select Specialization</option>';
+          data.specializations.forEach(s => { h += '<option value="' + s + '">' + s + '</option>'; });
+          sel.innerHTML = h;
+        }
+        // Now load profile and set selected values
+        return fetch('http://127.0.0.1:8000/api/profile/', { headers });
+      })
+      .then(r => r.json())
+      .then(p => {
+        if (document.getElementById('docProfileName')) document.getElementById('docProfileName').value = p.name || '';
+        if (document.getElementById('docProfileEmail')) document.getElementById('docProfileEmail').value = p.email || '';
+        if (document.getElementById('docProfilePhone')) document.getElementById('docProfilePhone').value = p.phone || '';
+        if (document.getElementById('docProfileSpecialization')) document.getElementById('docProfileSpecialization').value = p.specialization || '';
+        if (document.getElementById('docProfileExperience')) document.getElementById('docProfileExperience').value = p.experience || '';
+        if (document.getElementById('docProfileFees')) document.getElementById('docProfileFees').value = p.fees || '';
+        if (document.getElementById('docProfileHospital')) document.getElementById('docProfileHospital').value = p.hospital || '';
+        if (document.getElementById('docProfileAvailability')) document.getElementById('docProfileAvailability').value = p.availability_mode || 'Both';
+      });
+    }
+
+    // ===== SIDEBAR SUB-VIEWS NAVIGATION =====
+    const navItems = document.querySelectorAll('.sidebar .nav-item[data-view]');
+    const views = document.querySelectorAll('.dashboard-view');
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const target = item.getAttribute('data-view');
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        views.forEach(v => {
+          if (v.id === 'view-' + target) {
+            v.style.display = 'block';
+          } else {
+            v.style.display = 'none';
+          }
+        });
+        if (target !== 'dashboard') { populateDoctorSubViews(); }
+      });
+    });
+
     function fetchDashboardData(role) {
       const token = localStorage.getItem('token');
       if (!token) return;
@@ -1706,7 +3029,7 @@
       });
 
       // Fetch Appointments
-      fetch('http://127.0.0.1:8000/api/appointments/', {
+      fetch(`http://127.0.0.1:8000/api/appointments/`, {
         headers: { 'Authorization': 'Bearer ' + token }
       })
       .then(res => res.json())
@@ -1723,8 +3046,9 @@
             } else if (role === 'doctor' && a.status === 'Pending') {
                 actionHtml = `<span class="action-btn approve" onclick="updateStatus(${a.appointment_id}, 'Approved')"><i class="fas fa-check-circle"></i></span>
                               <span class="action-btn reject" onclick="updateStatus(${a.appointment_id}, 'Rejected')"><i class="fas fa-times-circle"></i></span>`;
-            } else if (role === 'doctor' && a.status === 'Approved') {
-                actionHtml = `<span class="action-btn complete" onclick="updateStatus(${a.appointment_id}, 'Completed')"><i class="fas fa-check-double"></i></span>`;
+            } else if (role === 'doctor' && (a.status === 'Approved' || a.status === 'Completed')) {
+                actionHtml = `<span class="action-btn edit" title="Digital Prescription Workspace" onclick="openPrescriptionWorkspace(${a.appointment_id})"><i class="fas fa-file-prescription"></i></span>
+                              <span class="action-btn complete" title="Mark Completed" onclick="updateStatus(${a.appointment_id}, 'Completed')"><i class="fas fa-check-double"></i></span>`;
             }
             
             const initials = role === 'patient' ? a.doctor_name.substring(0,2).toUpperCase() : a.patient_name.substring(0,2).toUpperCase();
@@ -1800,7 +3124,7 @@
                 document.getElementById('doctorWeeklyScheduleContainer').innerHTML = scheduleHtml;
             }
          } else if (role === 'admin' && document.getElementById('adminAppointmentsContainer')) {
-            const adminAppts = appts.slice(0, 5);
+            const adminAppts = appts;
             let adminHtml = '';
             adminAppts.forEach(a => {
                 const badgeClass = a.status === 'Completed' ? 'completed' : (a.status === 'Pending' ? 'pending' : (a.status === 'Cancelled' ? 'cancelled' : 'confirmed'));
@@ -1880,6 +3204,20 @@
          if(docSearchEl) docSearchEl.addEventListener('keyup', loadDoctors);
          if(docDeptEl) docDeptEl.addEventListener('change', loadDoctors);
       }
+
+      if (typeof loadPatientConversations === 'function' && role === 'patient') loadPatientConversations();
+      if (typeof loadDoctorConversations === 'function' && role === 'doctor') loadDoctorConversations();
+      if (typeof loadAdminConversations === 'function' && role === 'admin') loadAdminConversations();
+    }
+
+    // Global background poller for unread message badges across all pages
+    if (!window.globalMsgUnreadPoller) {
+      window.globalMsgUnreadPoller = setInterval(() => {
+        const r = localStorage.getItem('role');
+        if (r === 'patient' && typeof loadPatientConversations === 'function') loadPatientConversations();
+        if (r === 'doctor' && typeof loadDoctorConversations === 'function') loadDoctorConversations();
+        if (r === 'admin' && typeof loadAdminConversations === 'function') loadAdminConversations();
+      }, 8000);
     }
 
     // Global Functions for Appointments
@@ -1931,7 +3269,7 @@
     };
 
     // ---------- LOGOUT ----------
-    window.logout = function() { localStorage.removeItem('token'); localStorage.removeItem('role'); window.location.href = '../login/login.html'; };
+    window.logout = function() { localStorage.removeItem('token'); localStorage.removeItem('role'); localStorage.removeItem('user_name'); window.location.href = '../login/login.html'; };
 
     // ---------- PATIENT CALENDAR ----------
     window.appointmentsMap = {};
@@ -2051,8 +3389,351 @@
       });
     }
 
+    // ---------- PRESCRIPTION MANAGEMENT ----------
+    window.openPrescriptionModal = function(patientId, patientName) {
+      const pIdInput = document.getElementById('prescPatientId');
+      const pNameInput = document.getElementById('prescPatientName');
+      const modal = document.getElementById('prescriptionModal');
+
+      if (pIdInput) pIdInput.value = patientId;
+      if (pNameInput) pNameInput.value = patientName;
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closePrescriptionModal = function() {
+      const modal = document.getElementById('prescriptionModal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.savePrescription = function() {
+      const token = localStorage.getItem('token');
+      const patientId = document.getElementById('prescPatientId') ? document.getElementById('prescPatientId').value : null;
+      const diagnosis = document.getElementById('prescDiagnosis') ? document.getElementById('prescDiagnosis').value.trim() : '';
+      const medicines = document.getElementById('prescMedicines') ? document.getElementById('prescMedicines').value.trim() : '';
+
+      if (!patientId || !diagnosis) {
+        alert('Please enter a diagnosis for the patient.');
+        return;
+      }
+
+      fetch('http://127.0.0.1:8000/api/medical-records/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          patient_id: patientId,
+          diagnosis: diagnosis,
+          prescription: medicines
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert('✅ Prescription issued & recorded successfully!');
+        closePrescriptionModal();
+        if (document.getElementById('prescDiagnosis')) document.getElementById('prescDiagnosis').value = '';
+        if (document.getElementById('prescMedicines')) document.getElementById('prescMedicines').value = '';
+        fetchDashboardData('doctor');
+      })
+      .catch(err => alert('Failed to issue prescription. Ensure server is running.'));
+    };
+
+    // ---------- SAVE DOCTOR PROFILE ----------
+    window.saveDoctorProfile = function() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const data = {
+        name: document.getElementById('docProfileName') ? document.getElementById('docProfileName').value : '',
+        phone: document.getElementById('docProfilePhone') ? document.getElementById('docProfilePhone').value : '',
+        specialization: document.getElementById('docProfileSpecialization') ? document.getElementById('docProfileSpecialization').value : '',
+        experience: document.getElementById('docProfileExperience') ? parseInt(document.getElementById('docProfileExperience').value) || null : null,
+        fees: document.getElementById('docProfileFees') ? parseFloat(document.getElementById('docProfileFees').value) || null : null,
+        hospital: document.getElementById('docProfileHospital') ? document.getElementById('docProfileHospital').value : '',
+        availability_mode: document.getElementById('docProfileAvailability') ? document.getElementById('docProfileAvailability').value : 'Both',
+      };
+      const btn = document.getElementById('docProfileSaveBtn');
+      if (btn) { btn.textContent = 'Saving...'; btn.disabled = true; }
+
+      fetch('http://127.0.0.1:8000/api/profile/', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(resp => {
+        if (btn) { btn.innerHTML = '<i class="fas fa-save"></i> Save Profile Changes'; btn.disabled = false; }
+        const msg = document.getElementById('docProfileMsg');
+        if (msg) { msg.style.display = 'block'; setTimeout(() => { msg.style.display = 'none'; }, 3000); }
+        fetchDashboardData('doctor');
+      })
+      .catch(err => {
+        if (btn) { btn.innerHTML = '<i class="fas fa-save"></i> Save Profile Changes'; btn.disabled = false; }
+        alert('Failed to save profile.');
+      });
+    };
+
+    window.toggleDoctorStatus = function(id, newStatus) {
+       const token = localStorage.getItem('token');
+       fetch(`http://127.0.0.1:8000/api/doctors/${id}/status/`, {
+          method: 'PATCH',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+       })
+       .then(r => r.json())
+       .then(() => { fetchDashboardData('admin'); });
+    };
+
+    window.updateStatus = function(id, status) {
+       const token = localStorage.getItem('token');
+       fetch(`http://127.0.0.1:8000/api/appointments/${id}/status/`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ status })
+       }).then(res => {
+          if(res.ok) {
+             fetchDashboardData(localStorage.getItem('role'));
+          } else {
+             alert('Failed to update status');
+          }
+       });
+    };
+
+    // ===== DOCTOR MESSAGING SYSTEM =====
+    window.doctorConversations = [];
+    window.activeDocConvId = null;
+    window.docPollTimer = null;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&#039;')
+        .replace(/\n/g, '<br>');
+    }
+
+    window.loadDoctorConversations = function() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      fetch('http://127.0.0.1:8000/api/conversations/', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(convs => {
+        window.doctorConversations = convs;
+        
+        let totalUnread = 0;
+        convs.forEach(c => { totalUnread += (c.unread_count || 0); });
+        const badge = document.getElementById('docBadgeMsg');
+        if (badge) {
+          if (totalUnread > 0) {
+            badge.textContent = totalUnread;
+            badge.style.display = 'inline-block';
+          } else {
+            badge.style.display = 'none';
+          }
+        }
+
+        renderDoctorConversationsList(convs);
+
+        if (window.activeDocConvId) {
+          const found = convs.find(c => c.conversation_id === window.activeDocConvId);
+          if (found) openDoctorConversation(window.activeDocConvId);
+        }
+      });
+    };
+
+    function renderDoctorConversationsList(convs) {
+      const listEl = document.getElementById('docConversationsList');
+      if (!listEl) return;
+
+      if (!convs || convs.length === 0) {
+        listEl.innerHTML = '<div style="padding:30px 15px; text-align:center; color:#7a8fa8; font-size:13px;"><i class="fas fa-inbox" style="font-size:24px; margin-bottom:8px; display:block;"></i>No conversations yet.<br><small>Click 💬 Chat on a patient appointment to start.</small></div>';
+        return;
+      }
+
+      let html = '';
+      convs.forEach(c => {
+        const isActive = c.conversation_id === window.activeDocConvId;
+        const bg = isActive ? '#e0ebfe' : 'white';
+        const border = isActive ? '#2a6bff' : '#e6edf8';
+        const patInitials = c.patient_name ? c.patient_name.substring(0,2).toUpperCase() : 'PT';
+        const unreadBadge = c.unread_count > 0 ? `<span style="background:#e74c3c; color:white; font-size:11px; font-weight:700; border-radius:10px; padding:2px 7px; margin-left:auto;">${c.unread_count}</span>` : '';
+        const statusColor = c.appointment_status === 'Completed' ? '#27ae60' : (c.appointment_status === 'Pending' ? '#f39c12' : '#2a6bff');
+
+        html += `<div onclick="openDoctorConversation(${c.conversation_id})" style="padding: 12px; border-radius: 14px; background: ${bg}; border: 1px solid ${border}; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:36px; height:36px; background:#2a6bff; color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;">${patInitials}</div>
+            <div style="flex:1; overflow:hidden;">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="font-weight:700; font-size:13px; color:#0a1a3a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.patient_name)}</div>
+                ${unreadBadge}
+              </div>
+              <div style="font-size:11px; color:#7a8fa8; margin-top:3px; display:flex; align-items:center; gap:6px;">
+                <span><i class="far fa-calendar"></i> ${c.appointment_date || 'Appt'}</span>
+                <span style="color:${statusColor}; font-weight:600;">• ${c.appointment_status || ''}</span>
+              </div>
+              <div style="font-size:12px; color:#4a5568; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:4px;">${escapeHtml(c.last_message || 'No messages yet')}</div>
+            </div>
+          </div>
+        </div>`;
+      });
+      listEl.innerHTML = html;
+    }
+
+    window.filterDoctorConversations = function() {
+      const search = (document.getElementById('docMsgSearch').value || '').toLowerCase();
+      const filtered = window.doctorConversations.filter(c => 
+        (c.patient_name && c.patient_name.toLowerCase().includes(search)) ||
+        (c.appointment && String(c.appointment).includes(search))
+      );
+      renderDoctorConversationsList(filtered);
+    };
+
+    window.openDoctorConversation = function(convId) {
+      window.activeDocConvId = convId;
+      const conv = window.doctorConversations.find(c => c.conversation_id === convId);
+      
+      const emptyState = document.getElementById('docChatEmptyState');
+      const chatBox = document.getElementById('docChatBox');
+      if (emptyState) emptyState.style.display = 'none';
+      if (chatBox) chatBox.style.display = 'flex';
+
+      renderDoctorConversationsList(window.doctorConversations);
+
+      if (conv) {
+        document.getElementById('docChatPatName').textContent = conv.patient_name || 'Patient';
+        document.getElementById('docChatPatEmail').textContent = conv.patient_email || 'Patient Consultation';
+        document.getElementById('docChatPatInitials').textContent = conv.patient_name ? conv.patient_name.substring(0,2).toUpperCase() : 'PT';
+        
+        document.getElementById('docBannerApptId').textContent = conv.appointment;
+        document.getElementById('docBannerDate').textContent = conv.appointment_date || 'Scheduled Date';
+        document.getElementById('docBannerTime').textContent = conv.appointment_time || 'Scheduled Time';
+        document.getElementById('docBannerReason').textContent = conv.appointment_reason || 'Patient Visit';
+
+        const statusColor = conv.appointment_status === 'Completed' ? '#27ae60' : (conv.appointment_status === 'Pending' ? '#f39c12' : '#2a6bff');
+        document.getElementById('docChatApptBadge').innerHTML = `<span style="background:${statusColor}15; color:${statusColor}; border:1px solid ${statusColor}40; padding:4px 10px; border-radius:20px; font-weight:700; font-size:11px;"><i class="fas fa-info-circle"></i> ${conv.appointment_status}</span>`;
+      }
+
+      loadDoctorMessages(convId);
+
+      // Start periodic auto-refresh polling every 4 seconds
+      if (window.docPollTimer) clearInterval(window.docPollTimer);
+      window.docPollTimer = setInterval(() => {
+        if (window.activeDocConvId === convId && document.getElementById('view-messages') && document.getElementById('view-messages').style.display !== 'none') {
+          loadDoctorMessages(convId, true);
+        }
+      }, 4000);
+    };
+
+    window.loadDoctorMessages = function(convId, isSilent = false) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      fetch(`http://127.0.0.1:8000/api/conversations/${convId}/messages/`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(messages => {
+        const stream = document.getElementById('docMessagesStream');
+        if (!stream) return;
+
+        // Signature check to avoid unnecessary DOM updates & flickering during polling
+        const newSig = (messages || []).map(m => m.message_id + ':' + m.is_read).join('|');
+        if (isSilent && window.activeDocMsgSig === newSig) {
+          return;
+        }
+        window.activeDocMsgSig = newSig;
+
+        if (!messages || messages.length === 0) {
+          stream.innerHTML = '<div style="text-align:center; color:#7a8fa8; font-size:13px; margin:auto;"><i class="fas fa-comment-dots" style="font-size:32px; color:#c8daf5; margin-bottom:8px; display:block;"></i>No messages yet. Reply to start communicating!</div>';
+          return;
+        }
+
+        let html = '';
+        messages.forEach(m => {
+          const isMe = m.sender_type === 'doctor';
+          const align = isMe ? 'flex-end' : 'flex-start';
+          const senderLabel = isMe ? 'You (Doctor)' : 'Patient';
+          const readCheck = isMe ? (m.is_read ? '<i class="fas fa-check-double" style="color:#a5d6a7; margin-left:4px;" title="Read"></i>' : '<i class="fas fa-check" style="color:rgba(255,255,255,0.7); margin-left:4px;" title="Sent"></i>') : '';
+          const bubbleClass = isMe ? 'msg-outgoing' : 'msg-incoming';
+          const animClass = isSilent ? '' : 'msg-bubble-animate';
+
+          html += `<div class="${animClass}" style="display:flex; flex-direction:column; align-self:${align}; max-width:70%;">
+            <div style="font-size:11px; color:#7a8fa8; margin-bottom:3px; ${isMe ? 'text-align:right;' : ''}">${senderLabel} • ${m.formatted_time}</div>
+            <div class="msg-bubble ${bubbleClass}" style="${isMe ? 'border-bottom-right-radius:4px;' : 'border-bottom-left-radius:4px;'}">
+              ${escapeHtml(m.content)} ${readCheck}
+            </div>
+          </div>`;
+        });
+
+        stream.innerHTML = html;
+        if (!isSilent) {
+          stream.scrollTo({ top: stream.scrollHeight, behavior: 'smooth' });
+        }
+      });
+    };
+
+    window.sendDoctorMessage = function() {
+      const input = document.getElementById('docMsgInput');
+      const content = (input.value || '').trim();
+      if (!content || !window.activeDocConvId) return;
+
+      const token = localStorage.getItem('token');
+      input.value = '';
+      window.activeDocMsgSig = null;
+
+      fetch(`http://127.0.0.1:8000/api/conversations/${window.activeDocConvId}/messages/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ content })
+      })
+      .then(res => res.json())
+      .then(msg => {
+        loadDoctorMessages(window.activeDocConvId);
+        loadDoctorConversations();
+      });
+    };
+
+    window.openChatFromAppointment = function(appointmentId) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      fetch('http://127.0.0.1:8000/api/conversations/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ appointment_id: appointmentId })
+      })
+      .then(res => res.json())
+      .then(conv => {
+        if (conv.conversation_id) {
+          window.activeDocConvId = conv.conversation_id;
+          
+          const msgTab = document.querySelector('.sidebar .nav-item[data-view="messages"]');
+          if (msgTab) msgTab.click();
+          
+          loadDoctorConversations();
+          openDoctorConversation(conv.conversation_id);
+        } else {
+          alert(conv.error || 'Failed to open chat.');
+        }
+      });
+    };
+
     // ---------- INIT ----------
-    if(localStorage.getItem('token') && localStorage.getItem('role') === 'doctor') { doctorDash.classList.add('active'); fetchDashboardData('doctor'); } else { window.location.href = '../login/login.html'; }
+    if(doctorDash) doctorDash.classList.add('active'); 
+    if(localStorage.getItem('token') && localStorage.getItem('role') === 'doctor') { 
+      fetchDashboardData('doctor'); 
+    }
 
     let resizeTimer;
     window.addEventListener('resize', function() {
@@ -2064,8 +3745,371 @@
       }, 200);
     });
 
+    // ============================================================
+    // DIGITAL PRESCRIPTION WORKSPACE LOGIC
+    // ============================================================
+    window.activeRxApptId = null;
+    window.activePrescriptionId = null;
+    window.rxCanvasIsDrawing = false;
+    window.rxSigCanvasCtx = null;
+
+    window.openPrescriptionWorkspace = function(appointmentId) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      window.activeRxApptId = appointmentId;
+
+      document.querySelectorAll('.dashboard-view').forEach(v => v.style.display = 'none');
+      document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
+      const wsView = document.getElementById('view-prescription-workspace');
+      if (wsView) wsView.style.display = 'block';
+
+      fetch('http://127.0.0.1:8000/api/appointments/', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(r => r.json())
+      .then(appts => {
+        const appt = (appts || []).find(a => a.appointment_id === appointmentId);
+        if (!appt) {
+          alert('Appointment details not found.');
+          return;
+        }
+
+        document.getElementById('rxDocApptId').textContent = appt.appointment_id;
+        document.getElementById('rxDocName').textContent = appt.doctor_name || 'Dr. Practitioner';
+        document.getElementById('rxDocSpec').textContent = appt.doctor_specialization || appt.department_name || 'General Physician';
+        document.getElementById('rxDocHospital').innerHTML = `<i class="fas fa-hospital"></i> ${appt.hospital || 'DocXCare Medical Center'}`;
+
+        document.getElementById('rxPatName').textContent = appt.patient_name || 'Patient';
+        document.getElementById('rxPatAge').textContent = appt.patient_age || 'N/A';
+        document.getElementById('rxPatGender').textContent = appt.patient_gender || 'N/A';
+        document.getElementById('rxPatEmail').innerHTML = `<i class="fas fa-envelope"></i> ${appt.patient_email || 'N/A'}`;
+
+        initRxSignatureCanvas();
+
+        fetch(`http://127.0.0.1:8000/api/prescriptions/?appointment=${appointmentId}`, {
+          headers: { 'Authorization': 'Bearer ' + token }
+        })
+        .then(res => res.json())
+        .then(prescs => {
+          const presc = (prescs && prescs.length > 0) ? prescs[0] : null;
+          if (presc) {
+            window.activePrescriptionId = presc.prescription_id;
+            loadExistingPrescriptionIntoWorkspace(presc);
+          } else {
+            window.activePrescriptionId = null;
+            resetNewPrescriptionWorkspace();
+          }
+        })
+        .catch(() => resetNewPrescriptionWorkspace());
+      });
+    };
+
+    window.closePrescriptionWorkspace = function() {
+      document.getElementById('view-prescription-workspace').style.display = 'none';
+      const dashView = document.getElementById('view-dashboard');
+      if (dashView) dashView.style.display = 'block';
+      const dashNav = document.querySelector('.sidebar .nav-item[data-view="dashboard"]');
+      if (dashNav) dashNav.classList.add('active');
+    };
+
+    function resetNewPrescriptionWorkspace() {
+      const year = new Date().getFullYear();
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('rxDocRxNumber').textContent = `RX-${year}-${rand}`;
+      document.getElementById('rxDocDate').textContent = `Date: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`;
+
+      setWorkspaceEditState('Draft', false);
+
+      const tbody = document.getElementById('rxMedicinesTbody');
+      tbody.innerHTML = '';
+      addRxMedicineRow(); // Clean blank row for doctor input
+
+      document.getElementById('rxNotesInput').value = '';
+      clearRxSignature();
+    }
+
+    function loadExistingPrescriptionIntoWorkspace(presc) {
+      document.getElementById('rxDocRxNumber').textContent = presc.rx_number || `RX-2026-0000`;
+      document.getElementById('rxDocDate').textContent = `Date: ${presc.formatted_date || '--'}`;
+      document.getElementById('rxNotesInput').value = presc.notes || '';
+
+      const tbody = document.getElementById('rxMedicinesTbody');
+      tbody.innerHTML = '';
+      if (presc.medicines && presc.medicines.length > 0) {
+        presc.medicines.forEach(m => addRxMedicineRow(m));
+      } else {
+        addRxMedicineRow();
+      }
+
+      clearRxSignature();
+      if (presc.signature_data) {
+        const img = document.getElementById('rxSigImage');
+        const canvas = document.getElementById('rxSigCanvas');
+        if (img && canvas) {
+          img.src = presc.signature_data;
+          img.style.display = 'block';
+          canvas.style.display = 'none';
+        }
+      }
+
+      const isLocked = presc.status === 'Published';
+      setWorkspaceEditState(presc.status, isLocked);
+    }
+
+    function setWorkspaceEditState(status, isLocked) {
+      const badge = document.getElementById('rxStatusBadge');
+      const actionGroup = document.getElementById('rxActionButtonsGroup');
+      const addBtn = document.getElementById('rxAddMedBtn');
+      const sigControls = document.getElementById('rxSigControls');
+      const notesInput = document.getElementById('rxNotesInput');
+
+      if (isLocked) {
+        if (badge) {
+          badge.className = '';
+          badge.style.background = '#e8f5e9';
+          badge.style.color = '#2e7d32';
+          badge.style.border = '1px solid #a5d6a7';
+          badge.innerHTML = `<i class="fas fa-lock"></i> Published & Locked`;
+        }
+        if (actionGroup) actionGroup.style.display = 'none';
+        if (addBtn) addBtn.style.display = 'none';
+        if (sigControls) sigControls.style.display = 'none';
+        if (notesInput) notesInput.readOnly = true;
+        document.querySelectorAll('.rx-action-col').forEach(c => c.style.display = 'none');
+        document.querySelectorAll('.rx-input').forEach(i => i.readOnly = true);
+      } else {
+        if (badge) {
+          badge.className = '';
+          badge.style.background = '#e0ebfe';
+          badge.style.color = '#2a6bff';
+          badge.style.border = '1px solid #c8daf5';
+          badge.innerHTML = `<i class="fas fa-edit"></i> Editing Draft`;
+        }
+        if (actionGroup) actionGroup.style.display = 'flex';
+        if (addBtn) addBtn.style.display = 'flex';
+        if (sigControls) sigControls.style.display = 'flex';
+        if (notesInput) notesInput.readOnly = false;
+        document.querySelectorAll('.rx-action-col').forEach(c => c.style.display = '');
+        document.querySelectorAll('.rx-input').forEach(i => i.readOnly = false);
+      }
+    }
+
+    window.addRxMedicineRow = function(data = {}) {
+      const tbody = document.getElementById('rxMedicinesTbody');
+      if (!tbody) return;
+
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #e6edf8';
+
+      tr.innerHTML = `
+        <td style="padding: 8px 10px;"><input type="text" class="rx-input med-name" placeholder="e.g. Amoxicillin" value="${data.medicine_name ? escapeHtml(data.medicine_name) : ''}"></td>
+        <td style="padding: 8px 10px;"><input type="text" class="rx-input med-dosage" placeholder="e.g. 500mg" value="${data.dosage ? escapeHtml(data.dosage) : ''}"></td>
+        <td style="padding: 8px 10px;"><input type="text" class="rx-input med-freq" placeholder="e.g. 1-0-1" value="${data.frequency ? escapeHtml(data.frequency) : ''}"></td>
+        <td style="padding: 8px 10px;"><input type="text" class="rx-input med-duration" placeholder="e.g. 5 Days" value="${data.duration ? escapeHtml(data.duration) : ''}"></td>
+        <td style="padding: 8px 10px;"><input type="text" class="rx-input med-instructions" placeholder="e.g. After meals" value="${data.instructions ? escapeHtml(data.instructions) : ''}"></td>
+        <td style="padding: 8px 10px; text-align: center;" class="rx-action-col">
+          <button onclick="removeRxMedicineRow(this)" style="border:none; background:transparent; color:#e74c3c; cursor:pointer; font-size:14px;"><i class="fas fa-trash-alt"></i></button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    };
+
+    window.removeRxMedicineRow = function(btn) {
+      const tr = btn.closest('tr');
+      if (tr) tr.remove();
+    };
+
+    function initRxSignatureCanvas() {
+      const canvas = document.getElementById('rxSigCanvas');
+      const img = document.getElementById('rxSigImage');
+      if (!canvas) return;
+
+      canvas.style.display = 'block';
+      if (img) img.style.display = 'none';
+
+      window.rxSigCanvasCtx = canvas.getContext('2d');
+      const ctx = window.rxSigCanvasCtx;
+      ctx.strokeStyle = '#0a1a3a';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        window.rxCanvasIsDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function moveDraw(e) {
+        if (!window.rxCanvasIsDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function endDraw(e) {
+        window.rxCanvasIsDrawing = false;
+      }
+
+      canvas.onmousedown = startDraw;
+      canvas.onmousemove = moveDraw;
+      canvas.onmouseup = endDraw;
+      canvas.ontouchstart = startDraw;
+      canvas.ontouchmove = moveDraw;
+      canvas.ontouchend = endDraw;
+    }
+
+    window.clearRxSignature = function() {
+      const canvas = document.getElementById('rxSigCanvas');
+      const img = document.getElementById('rxSigImage');
+      if (canvas && window.rxSigCanvasCtx) {
+        window.rxSigCanvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.style.display = 'block';
+      }
+      if (img) {
+        img.src = '';
+        img.style.display = 'none';
+      }
+    };
+
+    function getRxSignatureData() {
+      const img = document.getElementById('rxSigImage');
+      if (img && img.style.display !== 'none' && img.src) {
+        return img.src;
+      }
+      const canvas = document.getElementById('rxSigCanvas');
+      if (canvas && canvas.style.display !== 'none') {
+        const ctx = canvas.getContext('2d');
+        const pixelBuffer = new Uint32Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+        const hasDrawn = pixelBuffer.some(color => color !== 0);
+        if (hasDrawn) {
+          return canvas.toDataURL('image/png');
+        }
+      }
+      return '';
+    }
+
+    window.savePrescriptionDraft = function() {
+      submitPrescriptionData('Draft');
+    };
+
+    window.publishPrescription = function() {
+      submitPrescriptionData('Published');
+    };
+
+    function submitPrescriptionData(statusVal) {
+      if (!window.activeRxApptId) return;
+
+      const token = localStorage.getItem('token');
+      const notes = document.getElementById('rxNotesInput').value.trim();
+      const signature_data = getRxSignatureData();
+
+      const medicines = [];
+      const rows = document.querySelectorAll('#rxMedicinesTbody tr');
+      rows.forEach(tr => {
+        const name = (tr.querySelector('.med-name')?.value || '').trim();
+        const dosage = (tr.querySelector('.med-dosage')?.value || '').trim();
+        const frequency = (tr.querySelector('.med-freq')?.value || '').trim();
+        const duration = (tr.querySelector('.med-duration')?.value || '').trim();
+        const instructions = (tr.querySelector('.med-instructions')?.value || '').trim();
+
+        if (name) {
+          medicines.push({ medicine_name: name, dosage, frequency, duration, instructions });
+        }
+      });
+
+      if (statusVal === 'Published' && medicines.length === 0) {
+        alert('Please specify at least one medicine before publishing the prescription.');
+        return;
+      }
+
+      const payload = {
+        appointment_id: window.activeRxApptId,
+        status: statusVal,
+        notes,
+        signature_data,
+        medicines
+      };
+
+      const btnSave = document.getElementById('rxSaveDraftBtn');
+      const btnPublish = document.getElementById('rxPublishBtn');
+      if (btnSave) btnSave.disabled = true;
+      if (btnPublish) btnPublish.disabled = true;
+
+      fetch('http://127.0.0.1:8000/api/prescriptions/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json().then(data => ({ ok: res.ok, body: data })))
+      .then(({ ok, body }) => {
+        if (btnSave) btnSave.disabled = false;
+        if (btnPublish) btnPublish.disabled = false;
+
+        if (ok) {
+          alert(`Prescription successfully ${statusVal === 'Published' ? 'published and locked!' : 'saved as Draft.'}`);
+          loadExistingPrescriptionIntoWorkspace(body);
+          if (typeof fetchDashboardData === 'function') fetchDashboardData('doctor');
+          if (typeof populateDoctorSubViews === 'function') populateDoctorSubViews();
+        } else {
+          alert(body.error || 'Failed to save prescription.');
+        }
+      })
+      .catch(err => {
+        if (btnSave) btnSave.disabled = false;
+        if (btnPublish) btnPublish.disabled = false;
+        alert('Network error while saving prescription.');
+      });
+    }
+
   })();
 </script>
+
+<!-- ISSUE PRESCRIPTION MODAL -->
+<div class="modal-overlay" id="prescriptionModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center;">
+  <div style="background:white; border-radius:24px; padding:28px 32px; max-width:480px; width:90%; box-shadow:0 20px 50px rgba(0,0,0,0.2); animation:floatIn 0.3s ease;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #eef4fe; padding-bottom:12px;">
+      <h3 style="color:#0a1a3a; font-size:18px; display:flex; align-items:center; gap:8px;"><i class="fas fa-file-prescription" style="color:#2a6bff;"></i> Issue Prescription & Diagnosis</h3>
+      <span onclick="closePrescriptionModal()" style="font-size:24px; cursor:pointer; color:#7a8fa8;">&times;</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <input type="hidden" id="prescPatientId" />
+      <div class="form-group">
+        <label style="font-size:13px; font-weight:600; color:#1a2f4a;">Patient Name</label>
+        <input type="text" id="prescPatientName" readonly style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid #d4e2fc; background:#f0f4fe; color:#1a2f4a; font-weight:600;" />
+      </div>
+      <div class="form-group">
+        <label style="font-size:13px; font-weight:600; color:#1a2f4a;">Diagnosis / Medical Notes</label>
+        <input type="text" id="prescDiagnosis" placeholder="e.g. Seasonal Allergy & Mild Fever" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid #d4e2fc; outline:none;" />
+      </div>
+      <div class="form-group">
+        <label style="font-size:13px; font-weight:600; color:#1a2f4a;">Prescribed Medicines & Dosage</label>
+        <textarea id="prescMedicines" rows="4" placeholder="e.g. Paracetamol 500mg (2x/day for 5 days), Cetirizine 10mg (1x/night)" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid #d4e2fc; outline:none; font-family:inherit;"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+      <button onclick="closePrescriptionModal()" style="padding:10px 20px; border-radius:30px; border:1px solid #d4e2fc; background:transparent; cursor:pointer;">Cancel</button>
+      <button onclick="savePrescription()" style="padding:10px 24px; border-radius:30px; border:none; background:linear-gradient(135deg,#2a6bff,#6f8fff); color:white; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(42,107,255,0.25);"><i class="fas fa-paper-plane"></i> Save & Send</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>

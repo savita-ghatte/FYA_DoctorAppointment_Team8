@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+  <title>DocXCare · World-Class 3D Digital Healthcare Platform</title>
+  <meta name="description" content="DocXCare - Find and book verified doctors instantly. Browse specialties, read reviews, and book appointments online.">
+  <!-- Resource Hints & Preconnects for Performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://unpkg.com">
+  <!-- Early Hardware & Performance Detection -->
+  <script>
+    (function() {
+      const isLowMemory = navigator.deviceMemory && navigator.deviceMemory <= 4;
+      const isLowCores = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (isLowMemory || isLowCores || prefersReducedMotion) {
+        document.documentElement.classList.add('low-perf-mode');
+      }
+    })();
+  </script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- AOS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* ========== GLOBAL & 3D SYSTEM RESET ========== */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body, input, button, select, textarea, p, h1, h2, h3, h4, h5, h6, span, a, div, li {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    i, .fas, .far, .fab, .fa {
+      font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+    }
+
+    body {
+      background: #060b19;
+      display:flex; justify-content:center; align-items:center;
+      min-height:100vh; padding:20px;
+      transition: background 0.5s ease, color 0.5s ease;
+      color:#0a1a3a;
+      overflow-x: hidden;
+      perspective: 1200px;
+    }
+    
+    body.light-mode {
+      background: radial-gradient(circle at 10% 20%, #eef4ff 0%, #e0ebfe 50%, #d8e5fc 100%);
+      color: #0a1a3a;
+    }
+
+    body.dark-mode { 
+      background: radial-gradient(circle at 10% 20%, #060d1a 0%, #040812 50%, #020409 100%); 
+      color:#e8edf5; 
+    }
+
+    /* FULLSCREEN BACKGROUND THREE.JS CANVAS */
+    #bg3dCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* APP CONTAINER WITH 3D GLASS DEPTH */
+    .app-container {
+      width:100%; max-width:1340px;
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 32px;
+      box-shadow: 
+        0 30px 80px -15px rgba(18, 52, 106, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 2px rgba(42, 107, 255, 0.1);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: background 0.5s, box-shadow 0.5s, border-color 0.5s;
+    }
+
+    body.dark-mode .app-container { 
+      background: rgba(10, 20, 36, 0.78); 
+      border-color: rgba(255, 255, 255, 0.14); 
+      box-shadow: 
+        0 35px 90px -20px rgba(0, 0, 0, 0.85), 
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        0 0 40px rgba(42, 107, 255, 0.15); 
+    }
+
+    .landing { padding: 0 5% 50px; position: relative; }
+
+    /* ========== 3D FLOATING GLASS ORBS ========== */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      filter: blur(40px);
+      opacity: 0.45;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 350px; height: 350px; background: radial-gradient(circle, #2a6bff 0%, rgba(42,107,255,0) 70%); top: 5%; right: -5%; }
+    .orb-2 { width: 420px; height: 420px; background: radial-gradient(circle, #00cec9 0%, rgba(0,206,201,0) 70%); top: 45%; left: -10%; animation-delay: -5s; }
+    .orb-3 { width: 380px; height: 380px; background: radial-gradient(circle, #6c5ce7 0%, rgba(108,92,231,0) 70%); bottom: 10%; right: -8%; animation-delay: -9s; }
+
+    @keyframes orbFloat {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-40px) scale(1.1) rotate(180deg); }
+      100% { transform: translateY(30px) scale(0.95) rotate(360deg); }
+    }
+
+    /* ========== NAVIGATION ========== */
+    .landing-nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:20px 0; border-bottom:1.5px solid rgba(230,237,248,0.7);
+      position:sticky; top:0; z-index:100;
+      background:rgba(255,255,255,0.75); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%);
+      transition: all 0.4s ease;
+    }
+    body.dark-mode .landing-nav { background:rgba(10,20,36,0.78); border-bottom-color:rgba(255,255,255,0.08); }
+
+    .logo-area { display:flex; align-items:center; gap:12px; cursor:pointer; transform-style: preserve-3d; transition: transform 0.3s; }
+    .logo-area:hover { transform: translateZ(10px) scale(1.03); }
+    .logo-icon {
+      width:48px; height:48px; border-radius:14px;
+      background:linear-gradient(135deg, #2a6bff, #6f8fff);
+      color:#fff; font-weight:800; font-size:20px;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 8px 24px rgba(42,107,255,0.35);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .logo-area:hover .logo-icon { transform: rotateY(180deg); box-shadow:0 12px 30px rgba(42,107,255,0.5); }
+    .logo-text { font-size:28px; font-weight:800; color:#0a1a3a; letter-spacing: -0.5px; }
+    body.dark-mode .logo-text { color:#e8edf5; }
+    .brand-x { color:#2a6bff; text-shadow: 0 0 12px rgba(42,107,255,0.4); }
+
+    .nav-links { display:flex; list-style:none; gap:32px; }
+    .nav-links a { text-decoration:none; color:#5a6f8a; font-weight:600; font-size:15px; transition:all 0.3s; position: relative; padding: 4px 0; }
+    .nav-links a::after { content:''; position: absolute; bottom: 0; left: 0; width: 0%; height: 2.5px; background: linear-gradient(90deg, #2a6bff, #00cec9); border-radius: 4px; transition: width 0.3s ease; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a:hover { color:#2a6bff; transform: translateY(-2px); }
+    body.dark-mode .nav-links a { color:#b0c4e0; }
+    body.dark-mode .nav-links a:hover { color:#4a7fff; }
+
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .theme-toggle {
+      width:44px; height:44px; border-radius:14px; border:1px solid rgba(226,237,248,0.8);
+      background:rgba(245,249,255,0.9); cursor:pointer; font-size:18px; color:#5a6f8a;
+      display:flex; align-items:center; justify-content:center; transition:all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .theme-toggle:hover { border-color:#2a6bff; color:#2a6bff; transform: scale(1.1) rotate(15deg); box-shadow: 0 6px 20px rgba(42,107,255,0.25); }
+    body.dark-mode .theme-toggle { background:#1a2f4a; border-color:#2a3f5a; color:#b0c4e0; }
+
+    .btn-outline-nav {
+      padding:11px 22px; border-radius:14px; border:1.5px solid #d4e2fc; background:transparent;
+      color:#5a6f8a; font-weight:600; font-size:14px; cursor:pointer; transition:all 0.3s;
+    }
+    .btn-outline-nav:hover { border-color:#2a6bff; color:#2a6bff; background:rgba(42,107,255,0.08); transform: translateY(-2px); }
+    body.dark-mode .btn-outline-nav { border-color:#3a5575; color:#b0c4e0; }
+    body.dark-mode .btn-outline-nav:hover { border-color:#4a7fff; color:#4a7fff; background:rgba(74,127,255,0.15); }
+
+    .btn-primary-nav {
+      padding:11px 24px; border-radius:14px; border:none;
+      background:linear-gradient(135deg, #2a6bff, #6f8fff);
+      color:#fff; font-weight:700; font-size:14px; cursor:pointer;
+      box-shadow:0 6px 20px rgba(42,107,255,0.3); transition:all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-primary-nav:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 10px 28px rgba(42,107,255,0.45); }
+
+    /* ========== 3D HERO SECTION ========== */
+    .hero-section {
+      display:flex; align-items:center; gap:48px;
+      padding:72px 0 54px; min-height:540px; position: relative; z-index: 10;
+    }
+    .hero-text { flex:1.1; }
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 18px; border-radius:50px;
+      background:rgba(42,107,255,0.1); border: 1px solid rgba(42,107,255,0.25);
+      color:#2a6bff; font-size:13px; font-weight:700; margin-bottom:24px;
+      box-shadow: 0 4px 16px rgba(42,107,255,0.12);
+      animation: floatBadge 4s ease-in-out infinite;
+    }
+    body.dark-mode .hero-badge { background:rgba(42,107,255,0.2); color:#60a5fa; }
+    
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .hero-text h1 { 
+      font-size:clamp(36px, 4.5vw, 58px); font-weight:800; line-height:1.12; margin-bottom:22px; color:#0a1a3a; 
+      letter-spacing: -1px;
+    }
+    body.dark-mode .hero-text h1 { color:#e8edf5; }
+    
+    .hero-text h1 span { 
+      background: linear-gradient(135deg, #2a6bff 0%, #00cec9 50%, #6c5ce7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(42,107,255,0.2));
+    }
+    
+    .hero-text p { font-size:18px; color:#5a6f8a; line-height:1.7; max-width:540px; margin-bottom:32px; }
+    body.dark-mode .hero-text p { color:#9ab0d0; }
+
+    .hero-buttons { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:32px; }
+    
+    .btn-primary-hero {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:16px 32px; border-radius:16px; border:none;
+      background:linear-gradient(135deg, #2a6bff 0%, #5d8bff 100%);
+      color:#fff; font-weight:700; font-size:16px; cursor:pointer;
+      box-shadow:0 12px 30px -5px rgba(42,107,255,0.4); text-decoration:none; transition:all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative; overflow: hidden;
+    }
+    .btn-primary-hero::after {
+      content:''; position: absolute; top:-50%; left:-50%; width:200%; height:200%;
+      background: linear-gradient(60deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: rotate(30deg) translateY(-100%); transition: transform 0.6s ease;
+    }
+    .btn-primary-hero:hover::after { transform: rotate(30deg) translateY(100%); }
+    .btn-primary-hero:hover { transform:translateY(-4px) scale(1.02); box-shadow:0 18px 40px -5px rgba(42,107,255,0.55); }
+    
+    .btn-outline-hero {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:16px 30px; border-radius:16px; border:2px solid #d4e2fc;
+      background:rgba(255,255,255,0.4); backdrop-filter: blur(10px); color:#5a6f8a; font-weight:700; font-size:16px;
+      cursor:pointer; text-decoration:none; transition:all 0.3s ease;
+    }
+    .btn-outline-hero:hover { border-color:#2a6bff; color:#2a6bff; background:rgba(42,107,255,0.08); transform: translateY(-3px); }
+    body.dark-mode .btn-outline-hero { border-color:#3a5575; color:#b0c4e0; background:rgba(26,47,74,0.4); }
+
+    /* 3D SEARCH BAR */
+    .search-container { 
+      display:flex; gap:12px; max-width:540px; 
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(20px);
+      padding: 6px; border-radius: 20px; border: 1.5px solid rgba(226,237,248,0.9);
+      box-shadow: 0 12px 36px -8px rgba(18,52,106,0.12);
+      transition: all 0.3s;
+    }
+    body.dark-mode .search-container { background: rgba(26,47,74,0.8); border-color: rgba(255,255,255,0.1); box-shadow: 0 12px 36px -8px rgba(0,0,0,0.5); }
+    .search-container:focus-within { border-color: #2a6bff; box-shadow: 0 16px 42px -6px rgba(42,107,255,0.25); transform: translateY(-2px); }
+
+    .search-input {
+      flex:1; padding:12px 18px; border:none; background:transparent;
+      font-size:15px; color:#0a1a3a; font-weight: 500; outline: none;
+    }
+    body.dark-mode .search-input { color:#e8edf5; }
+    .search-btn {
+      padding:12px 24px; border-radius:14px; border:none;
+      background:linear-gradient(135deg, #2a6bff, #6f8fff); color:#fff; font-weight:700; cursor:pointer; transition:all 0.3s;
+      box-shadow: 0 4px 14px rgba(42,107,255,0.3);
+    }
+    .search-btn:hover { transform: scale(1.04); box-shadow: 0 8px 20px rgba(42,107,255,0.45); }
+
+    /* 3D HERO IMAGE WRAPPER WITH PERSPECTIVE TILT */
+    .hero-image-3d-wrap {
+      flex:0 0 500px; position:relative; perspective: 1000px; transform-style: preserve-3d;
+    }
+    .hero-image-card {
+      width:100%; height:450px; border-radius:30px;
+      overflow: hidden; position: relative;
+      border: 2px solid rgba(255,255,255,0.8);
+      box-shadow:0 30px 80px -20px rgba(42,107,255,0.35), 0 0 30px rgba(0,206,201,0.2);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+      cursor: pointer;
+    }
+    body.dark-mode .hero-image-card { border-color: rgba(255,255,255,0.15); box-shadow: 0 35px 90px -20px rgba(0,0,0,0.8), 0 0 30px rgba(42,107,255,0.3); }
+    
+    .hero-image-card img {
+      width:100%; height:100%; object-fit:cover;
+      transition: transform 0.5s ease;
+    }
+    .hero-image-card:hover img { transform: scale(1.06); }
+
+    /* FLOATING 3D GLASS BADGES */
+    .hero-3d-badge {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      padding: 12px 20px;
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(18, 52, 106, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 15;
+      transform-style: preserve-3d;
+      animation: floatBadge3D 6s ease-in-out infinite alternate;
+    }
+    body.dark-mode .hero-3d-badge {
+      background: rgba(15, 28, 48, 0.85);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.6);
+      color: #e8edf5;
+    }
+
+    .badge-top-left { top: -20px; left: -25px; transform: translateZ(40px); }
+    .badge-bottom-right { bottom: 20px; right: -25px; animation-delay: -3s; transform: translateZ(50px); }
+    .badge-mid-right { top: 40%; right: -35px; animation-delay: -1.5s; transform: translateZ(30px); }
+
+    @keyframes floatBadge3D {
+      0% { transform: translateY(0) rotate(0deg) translateZ(40px); }
+      100% { transform: translateY(-14px) rotate(2deg) translateZ(50px); }
+    }
+
+    .hero-badge-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #2a6bff, #00cec9);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; box-shadow: 0 6px 16px rgba(42,107,255,0.3);
+    }
+    .hero-badge-title { font-size: 14px; font-weight: 800; color: #0a1a3a; }
+    body.dark-mode .hero-badge-title { color: #e8edf5; }
+    .hero-badge-sub { font-size: 12px; color: #7a8fa8; font-weight: 600; }
+
+    /* ========== SECTION COMMON & 3D TITLES ========== */
+    .section-header { text-align:center; margin-bottom:48px; position: relative; z-index: 5; }
+    .section-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 18px; border-radius:50px;
+      background:rgba(42,107,255,0.08); border: 1px solid rgba(42,107,255,0.18);
+      color:#2a6bff; font-size:12px; font-weight:800; margin-bottom:16px; text-transform:uppercase; letter-spacing:1px;
+    }
+    body.dark-mode .section-badge { background:rgba(42,107,255,0.18); color:#60a5fa; }
+    
+    .section-header h2 { font-size:clamp(28px, 3.5vw, 42px); font-weight:800; margin-bottom:14px; color:#0a1a3a; letter-spacing: -0.5px; }
+    body.dark-mode .section-header h2 { color:#e8edf5; }
+    .section-header h2 span { 
+      background: linear-gradient(135deg, #2a6bff, #00cec9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section-header p { font-size:17px; color:#5a6f8a; max-width:580px; margin:0 auto; line-height: 1.6; }
+    body.dark-mode .section-header p { color:#9ab0d0; }
+
+    /* ========== 3D TILT CARDS SYSTEM ========== */
+    .tilt-card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      border: 1.5px solid rgba(255,255,255,0.8);
+      box-shadow: 0 16px 40px -10px rgba(18,52,106,0.1);
+      transition: transform 0.15s ease-out, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+      transform-style: preserve-3d;
+      position: relative;
+      overflow: hidden;
+    }
+    body.dark-mode .tilt-card {
+      background: rgba(26,47,74,0.7);
+      border-color: rgba(255,255,255,0.1);
+      box-shadow: 0 20px 48px -10px rgba(0,0,0,0.5);
+    }
+
+    /* SPECULAR SHINE OVERLAY ON TILT */
+    .tilt-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.3) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s; pointer-events: none; border-radius: 24px;
+    }
+    .tilt-card:hover::after { opacity: 1; }
+    .tilt-card:hover {
+      box-shadow: 0 25px 60px -12px rgba(42,107,255,0.25);
+      border-color: rgba(42,107,255,0.4);
+    }
+
+    /* ========== HOW IT WORKS (3D STEP CARDS) ========== */
+    .how-it-works-wrapper { padding: 70px 0; }
+    .steps-timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 32px;
+      margin-top: 36px;
+    }
+    .how-step-card {
+      padding: 36px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 340px;
+      border-radius: 28px;
+    }
+    .step-top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .step-icon-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+    .step-number-tag {
+      font-size: 32px;
+      font-weight: 800;
+      color: rgba(42, 107, 255, 0.35);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -1px;
+    }
+    body.dark-mode .step-number-tag { color: rgba(255,255,255,0.2); }
+    .step-sub-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: rgba(42, 107, 255, 0.08);
+      color: #2a6bff;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    body.dark-mode .step-sub-tag { background: rgba(42, 107, 255, 0.2); color: #60a5fa; }
+    .how-step-card h3 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0a1a3a;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    body.dark-mode .how-step-card h3 { color: #e8edf5; }
+    .how-step-card p {
+      font-size: 15px;
+      color: #5a6f8a;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+    body.dark-mode .how-step-card p { color: #9ab0d0; }
+    .step-checklist {
+      list-style: none;
+      border-top: 1.5px dashed rgba(226, 237, 248, 0.9);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    body.dark-mode .step-checklist { border-top-color: rgba(255, 255, 255, 0.1); }
+    .step-checklist li {
+      font-size: 14px;
+      font-weight: 600;
+      color: #3d5472;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    body.dark-mode .step-checklist li { color: #b0c4e0; }
+    .step-checklist li i {
+      color: #10b981;
+      font-size: 16px;
+    }
+
+    /* ========== SPECIALTIES (3D GRID) ========== */
+    .specialties-section { padding:70px 0; }
+    .specialties-grid {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:24px;
+    }
+    .specialty-card {
+      padding:30px 26px; cursor:pointer;
+    }
+    .specialty-card h3 { font-size:19px; font-weight:800; margin-bottom:8px; transform: translateZ(20px); }
+    body.dark-mode .specialty-card h3 { color:#e8edf5; }
+    .specialty-card p { font-size:14px; color:#7a8fa8; line-height:1.5; margin-bottom:16px; transform: translateZ(15px); }
+    body.dark-mode .specialty-card p { color:#9ab0d0; }
+
+    .spec-icon-wrap {
+      width:60px; height:60px; border-radius:18px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:26px; margin-bottom:20px; transform: translateZ(25px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+    .spec-badge {
+      position:absolute; top:18px; right:18px;
+      background:rgba(42,107,255,0.1); color:#2a6bff;
+      padding:5px 12px; border-radius:20px; font-size:11px; font-weight:800;
+      transform: translateZ(20px); border: 1px solid rgba(42,107,255,0.2);
+    }
+    .spec-link { color:#2a6bff; font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; transform: translateZ(15px); }
+
+    /* ========== SERVICES (3D BOXES) ========== */
+    .services-section { padding:70px 0; }
+    .services-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:28px; }
+    .service-box { padding:36px 30px; }
+    .service-icon {
+      width:60px; height:60px; border-radius:18px;
+      background:rgba(42,107,255,0.1); color:#2a6bff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:26px; margin-bottom:20px; transform: translateZ(25px);
+    }
+    .service-box h3 { font-size:20px; font-weight:800; margin-bottom:10px; transform: translateZ(20px); }
+    body.dark-mode .service-box h3 { color:#e8edf5; }
+    .service-box p { font-size:15px; color:#7a8fa8; line-height:1.6; transform: translateZ(15px); }
+    body.dark-mode .service-box p { color:#9ab0d0; }
+
+    /* ========== 3D DNA & TECH SHOWCASE ========== */
+    .dna-showcase-section { padding:70px 0; }
+    .dna-showcase-grid { display:grid; grid-template-columns:1.1fr 0.9fr; gap:56px; align-items:center; }
+    
+    .dna-canvas-container {
+      position: relative; transform-style: preserve-3d;
+    }
+    #dnaCanvas {
+      width:100%; height:460px; border-radius:28px;
+      background:linear-gradient(135deg, #061126 0%, #0d2244 50%, #152b52 100%);
+      box-shadow:0 30px 80px -20px rgba(0,0,0,0.5), 0 0 40px rgba(42,107,255,0.25);
+      cursor:grab; border: 1.5px solid rgba(255,255,255,0.15);
+    }
+    #dnaCanvas:active { cursor:grabbing; }
+    
+    .dna-overlay-tag {
+      position: absolute; bottom: 20px; left: 20px;
+      background: rgba(10,20,36,0.85); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.2); color: #fff;
+      padding: 8px 16px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px; pointer-events: none;
+    }
+
+    .dna-info h2 { font-size:clamp(28px,3.5vw,40px); font-weight:800; margin-bottom:18px; color:#0a1a3a; line-height: 1.2; }
+    body.dark-mode .dna-info h2 { color:#e8edf5; }
+    .dna-info h2 span { background: linear-gradient(135deg, #2a6bff, #00cec9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .dna-info p { font-size:16px; color:#5a6f8a; line-height:1.7; margin-bottom:24px; }
+    body.dark-mode .dna-info p { color:#9ab0d0; }
+    
+    .dna-features { list-style:none; }
+    .dna-features li {
+      display:flex; align-items:center; gap:14px;
+      padding:12px 0; font-size:16px; color:#3d5472; font-weight:600;
+    }
+    body.dark-mode .dna-features li { color:#b0c4e0; }
+    .dna-features li i {
+      width:36px; height:36px; border-radius:12px;
+      background:rgba(42,107,255,0.1); color:#2a6bff;
+      display:flex; align-items:center; justify-content:center; font-size:16px;
+      box-shadow: 0 4px 12px rgba(42,107,255,0.15);
+    }
+
+    /* ========== ABOUT SECTION ========== */
+    .about-section { padding:70px 0; }
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
+    .about-text h2 { font-size:clamp(28px,3.5vw,40px); font-weight:800; margin-bottom:20px; }
+    .about-text h2 span { color:#2a6bff; }
+    .about-text p { font-size:16px; color:#5a6f8a; line-height:1.7; margin-bottom:20px; }
+    body.dark-mode .about-text p { color:#9ab0d0; }
+    
+    .about-stats { display:flex; gap:20px; margin-top:32px; }
+    .stat-item-3d { 
+      text-align:center; padding:20px 24px; flex: 1;
+      border-radius:20px; min-width:110px;
+    }
+    .stat-number { font-size:32px; font-weight:800; color:#2a6bff; text-shadow: 0 4px 12px rgba(42,107,255,0.25); }
+    .stat-label { font-size:13px; color:#7a8fa8; font-weight:700; margin-top:6px; }
+
+    .about-image-card {
+      width:100%; height:400px; border-radius:28px; overflow: hidden;
+      box-shadow:0 25px 70px -15px rgba(42,107,255,0.25);
+    }
+    .about-image-card img { width:100%; height:100%; object-fit:cover; }
+
+    /* ========== FOOTER WITH 3D SOCIAL ICONS ========== */
+    .landing-footer {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:30px 0; border-top:1.5px solid rgba(230,237,248,0.8); margin-top:30px;
+      position: relative; z-index: 10;
+    }
+    body.dark-mode .landing-footer { border-top-color:rgba(255,255,255,0.08); }
+    .copy { font-size:14px; color:#7a8fa8; font-weight: 500; }
+    
+    .social-3d { display:flex; gap:16px; }
+    .social-icon-3d { 
+      width: 44px; height: 44px; border-radius: 14px;
+      background: rgba(255,255,255,0.8); border: 1px solid rgba(226,237,248,0.9);
+      color:#5a6f8a; font-size:18px; display: flex; align-items: center; justify-content: center;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    body.dark-mode .social-icon-3d { background: rgba(26,47,74,0.8); border-color: rgba(255,255,255,0.1); color: #b0c4e0; }
+    
+    .social-icon-3d:hover { 
+      transform: translateY(-5px) rotateY(180deg) scale(1.1); 
+      background: #2a6bff; color: #fff; border-color: #2a6bff;
+      box-shadow: 0 10px 24px rgba(42,107,255,0.4);
+    }
+
+    /* ========== RESPONSIVE MOBILE FIXES ========== */
+    @media (max-width:1024px) {
+      .dna-showcase-grid, .about-grid { grid-template-columns:1fr; }
+      #dnaCanvas { height:360px; }
+      .hero-image-3d-wrap { flex:none; width:100%; max-width:480px; margin:0 auto; }
+      .hero-section { flex-direction:column; text-align:center; gap: 36px; }
+      .hero-text p { margin-left:auto; margin-right:auto; }
+      .hero-buttons { justify-content:center; }
+      .search-container { margin:0 auto; }
+    }
+
+    .mobile-nav-toggle { display: none; }
+    .nav-menu-wrapper { display: flex; align-items: center; gap: 32px; flex: 1; justify-content: space-between; }
+
+    @media (max-width: 768px) {
+      .landing-nav { flex-wrap: wrap; padding: 14px 0; }
+      .mobile-nav-toggle {
+        display: flex !important;
+        align-items: center; justify-content: center;
+        width: 44px; height: 44px; border-radius: 12px;
+        border: 1.5px solid rgba(42, 107, 255, 0.3); background: rgba(245,249,255,0.9);
+        color: #2a6bff; font-size: 18px; cursor: pointer;
+      }
+      body.dark-mode .mobile-nav-toggle { background: #1a2f4a; border-color: #2a3f5a; color: #60a5fa; }
+
+      .nav-menu-wrapper {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 16px;
+        padding-top: 16px;
+        margin-top: 10px;
+        border-top: 1px solid rgba(226,237,248,0.8);
+      }
+      body.dark-mode .nav-menu-wrapper { border-top-color: rgba(255,255,255,0.08); }
+      .nav-menu-wrapper.open { display: flex !important; }
+      .nav-links { flex-direction: column; align-items: center; gap: 14px; }
+      .nav-actions { width: 100%; justify-content: center; flex-wrap: wrap; gap: 10px; }
+      .hero-3d-badge { display: none; }
+      .hero-image-card { height: 320px; }
+      .specialties-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .landing-footer { flex-direction: column; gap: 16px; text-align: center; }
+      .about-stats { flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .landing { padding: 0 14px 30px; }
+      .search-container { flex-direction: column; padding: 10px; border-radius: 18px; width: 100%; }
+      .search-btn { width: 100%; min-height: 44px; }
+      .hero-buttons { width: 100%; flex-direction: column; gap: 12px; }
+      .btn-primary-hero, .btn-outline-hero { width: 100%; justify-content: center; min-height: 48px; }
+      .hero-badge { font-size: 11px; padding: 6px 14px; }
+      .nav-actions { width: 100%; justify-content: center; }
+    }
+
+    /* ========== PERFORMANCE OPTIMIZATIONS FOR LOW-END & MOBILE DEVICES ========== */
+    .how-it-works-wrapper, .specialties-section, .services-section, .about-section {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 600px;
+    }
+
+    html.low-perf-mode .app-container {
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+    }
+
+    html.low-perf-mode .landing-nav {
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+    }
+
+    html.low-perf-mode .tilt-card,
+    html.low-perf-mode .search-container,
+    html.low-perf-mode .hero-3d-badge {
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1) !important;
+    }
+
+    html.low-perf-mode .orb {
+      display: none !important;
+    }
+
+    html.low-perf-mode .tilt-card::after {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .app-container, .landing-nav, .tilt-card, .search-container {
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+      }
+      .orb { display: none !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .hero-badge, .hero-3d-badge { animation: none !important; }
+      * { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 3D Fullscreen Background Particle Scene -->
+<canvas id="bg3dCanvas"></canvas>
+
+<div class="app-container" id="appContainer">
+  <!-- Dynamic Floating Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="landing">
+    <!-- Navigation -->
+    <nav class="landing-nav" id="navbar">
+      <div class="logo-area" onclick="window.location.href='landing page.html'" title="Go to Landing Page">
+        <div class="logo-icon">D<span style="font-size:16px;">X</span>C</div>
+        <div class="logo-text">Doc<span class="brand-x">X</span>Care</div>
+      </div>
+      <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="nav-menu-wrapper" id="navMenuWrapper">
+        <ul class="nav-links">
+          <li><a href="#">Home</a></li>
+          <li><a href="#howItWorks">How It Works</a></li>
+          <li><a href="#specialties">Specialties</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle Dark Mode">
+            <i class="fas fa-moon"></i>
+          </button>
+          <button class="btn-outline-nav" onclick="window.location.href='../login/login.html'"><i class="fas fa-sign-in-alt"></i> Log In</button>
+          <button class="btn-primary-nav" onclick="window.location.href='../login/login.html'"><i class="fas fa-user-plus"></i> Sign Up</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 3D Hero Section -->
+    <section class="hero-section" data-aos="fade-up" data-aos-duration="1000">
+      <div class="hero-text">
+        <div class="hero-badge"><i class="fas fa-shield-halved"></i> 100% Verified Medical Professionals</div>
+        <h1>Find and book the <span>best doctors</span> near you.</h1>
+        <p>Skip the waiting room. Connect with top specialists, read authentic patient reviews, and book instant 3D-assisted consultations from anywhere.</p>
+        <div class="hero-buttons">
+          <a href="#specialties" class="btn-primary-hero"><i class="fas fa-search"></i> Browse Specialties <i class="fas fa-arrow-right"></i></a>
+          <a href="#services" class="btn-outline-hero"><i class="fas fa-play-circle"></i> Learn More</a>
+        </div>
+        <div class="search-container">
+          <input type="text" class="search-input" id="doctorSearch" placeholder="Search doctors, symptoms, specialties..." onkeyup="searchDoctors()">
+          <button class="search-btn" onclick="searchDoctors()"><i class="fas fa-search"></i> Search</button>
+        </div>
+      </div>
+
+      <!-- 3D Hero Image Container with Parallax & Floating Glass Badges -->
+      <div class="hero-image-3d-wrap" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+        <!-- Floating Glass Badge 1 -->
+        <div class="hero-3d-badge badge-top-left">
+          <div class="hero-badge-icon"><i class="fas fa-user-check"></i></div>
+          <div>
+            <div class="hero-badge-title">Verified Doctors</div>
+            <div class="hero-badge-sub">1,200+ Active Experts</div>
+          </div>
+        </div>
+
+        <!-- Floating Glass Badge 2 -->
+        <div class="hero-3d-badge badge-bottom-right">
+          <div class="hero-badge-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-star"></i></div>
+          <div>
+            <div class="hero-badge-title">4.9 Star Rating</div>
+            <div class="hero-badge-sub">15,000+ Happy Patients</div>
+          </div>
+        </div>
+
+        <!-- Main 3D Card Image -->
+        <div class="hero-image-card tilt-card" id="heroTiltCard">
+          <img src="https://img.magnific.com/free-photo/medical-banner-with-doctor-wearing-goggles_23-2149611193.jpg?semt=ais_hybrid&w=740&q=80" alt="DocXCare Healthcare Platform" fetchpriority="high" decoding="async">
+        </div>
+      </div>
+    </section>
+
+    <!-- How DocXCare Works (Formated Timeline Flow) -->
+    <section id="howItWorks" class="how-it-works-wrapper" style="padding:70px 0;">
+      <div class="section-header" data-aos="fade-up">
+        <div class="section-badge"><i class="fas fa-bolt"></i> Seamless Booking Flow</div>
+        <h2>How <span>DocXCare Works</span> in 3 Steps</h2>
+        <p>Experience effortless digital healthcare scheduling with instant confirmations and zero waiting time.</p>
+      </div>
+
+      <div class="steps-timeline-grid">
+        
+        <!-- Step 1 -->
+        <div class="how-step-card tilt-card" data-aos="fade-up" data-aos-delay="100">
+          <div>
+            <div class="step-top-header">
+              <div class="step-icon-badge" style="background:linear-gradient(135deg, rgba(42,107,255,0.15), rgba(0,206,201,0.2)); color:#2a6bff;">
+                <i class="fas fa-search-location"></i>
+              </div>
+              <div class="step-number-tag">01</div>
+            </div>
+            <div class="step-sub-tag">Search & Discover</div>
+            <h3>Find Your Specialist</h3>
+            <p>Browse by medical condition, location, or department. Compare verified ratings, consultation fees, and real patient reviews.</p>
+          </div>
+          <ul class="step-checklist">
+            <li><i class="fas fa-check-circle"></i> 1,200+ Verified Doctors</li>
+            <li><i class="fas fa-check-circle"></i> Filter by Fees & Experience</li>
+          </ul>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="how-step-card tilt-card" data-aos="fade-up" data-aos-delay="200">
+          <div>
+            <div class="step-top-header">
+              <div class="step-icon-badge" style="background:linear-gradient(135deg, rgba(0,206,201,0.15), rgba(16,185,129,0.2)); color:#00cec9;">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+              <div class="step-number-tag">02</div>
+            </div>
+            <div class="step-sub-tag">Instant Booking</div>
+            <h3>Lock Your Preferred Slot</h3>
+            <p>Select a date and time slot that perfectly suits your schedule. Get instant digital booking receipts & SMS/WhatsApp reminders.</p>
+          </div>
+          <ul class="step-checklist">
+            <li><i class="fas fa-check-circle"></i> Zero Waiting Time</li>
+            <li><i class="fas fa-check-circle"></i> Free Instant Confirmation</li>
+          </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="how-step-card tilt-card" data-aos="fade-up" data-aos-delay="300">
+          <div>
+            <div class="step-top-header">
+              <div class="step-icon-badge" style="background:linear-gradient(135deg, rgba(108,92,231,0.15), rgba(155,89,182,0.2)); color:#6c5ce7;">
+                <i class="fas fa-user-nurse"></i>
+              </div>
+              <div class="step-number-tag">03</div>
+            </div>
+            <div class="step-sub-tag">Care & Consult</div>
+            <h3>Consult & Receive E-Prescription</h3>
+            <p>Consult in-clinic or via HD encrypted video call. Access e-prescriptions, lab tests, and medical history 24/7 on any device.</p>
+          </div>
+          <ul class="step-checklist">
+            <li><i class="fas fa-check-circle"></i> HD Encrypted Video Call</li>
+            <li><i class="fas fa-check-circle"></i> 24/7 Digital Health Records</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Specialties -->
+    <section class="specialties-section" id="specialties">
+      <div class="section-header" data-aos="fade-up">
+        <div class="section-badge"><i class="fas fa-heart-pulse"></i> Expert Care</div>
+        <h2>Explore Top <span>Specialties</span></h2>
+        <p>Connect directly with world-class medical specialists across essential disciplines.</p>
+      </div>
+
+      <div class="specialties-grid" id="specialtiesGrid">
+        
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('Dentist')" data-aos="fade-up" data-aos-delay="100">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(42,107,255,0.15),rgba(111,143,255,0.25)); color:#2a6bff;"><i class="fas fa-tooth"></i></div>
+          <div class="spec-badge">12+ Doctors</div>
+          <h3>Dentist</h3>
+          <p>Teeth whitening, oral surgeries &amp; hygiene care.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('Neurologist')" data-aos="fade-up" data-aos-delay="150">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(155,89,182,0.15),rgba(142,68,173,0.25)); color:#9b59b6;"><i class="fas fa-brain"></i></div>
+          <div class="spec-badge">8+ Doctors</div>
+          <h3>Neurologist</h3>
+          <p>Brain, spine &amp; neurological disorder treatment.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('Cardiologist')" data-aos="fade-up" data-aos-delay="200">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(231,76,60,0.15),rgba(192,57,43,0.25)); color:#e74c3c;"><i class="fas fa-heartbeat"></i></div>
+          <div class="spec-badge">15+ Doctors</div>
+          <h3>Cardiologist</h3>
+          <p>Heart wellness &amp; advanced cardiovascular care.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('Pediatrician')" data-aos="fade-up" data-aos-delay="250">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(243,156,18,0.15),rgba(211,84,0,0.25)); color:#f39c12;"><i class="fas fa-baby"></i></div>
+          <div class="spec-badge">10+ Doctors</div>
+          <h3>Pediatrician</h3>
+          <p>Child health, vaccinations &amp; pediatric care.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('Orthopedic')" data-aos="fade-up" data-aos-delay="300">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(52,73,94,0.15),rgba(44,62,80,0.25)); color:#34495e;"><i class="fas fa-bone"></i></div>
+          <div class="spec-badge">14+ Doctors</div>
+          <h3>Orthopedic</h3>
+          <p>Bones, joint surgery, spine &amp; mobility care.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('Dermatologist')" data-aos="fade-up" data-aos-delay="350">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(232,67,147,0.15),rgba(214,48,49,0.25)); color:#e84393;"><i class="fas fa-spa"></i></div>
+          <div class="spec-badge">9+ Doctors</div>
+          <h3>Dermatologist</h3>
+          <p>Skin, hair restoration &amp; aesthetic treatments.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('General Physician')" data-aos="fade-up" data-aos-delay="400">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(39,174,96,0.15),rgba(46,204,113,0.25)); color:#27ae60;"><i class="fas fa-user-md"></i></div>
+          <div class="spec-badge">20+ Doctors</div>
+          <h3>General Physician</h3>
+          <p>Comprehensive primary health checkups.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+        <div class="tilt-card specialty-card" onclick="openDoctorSuggestModal('ENT Specialist')" data-aos="fade-up" data-aos-delay="450">
+          <div class="spec-icon-wrap" style="background:linear-gradient(135deg,rgba(0,206,201,0.15),rgba(9,132,227,0.25)); color:#00cec9;"><i class="fas fa-head-side-mask"></i></div>
+          <div class="spec-badge">7+ Doctors</div>
+          <h3>ENT Specialist</h3>
+          <p>Ear, nose, throat &amp; sinus treatments.</p>
+          <div class="spec-link">View Specialists <i class="fas fa-arrow-right"></i></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="services-section" id="services">
+      <div class="section-header" data-aos="fade-up">
+        <div class="section-badge"><i class="fas fa-hand-holding-medical"></i> Digital Innovation</div>
+        <h2>Our Core <span>Services</span></h2>
+        <p>Comprehensive digital healthcare designed around your peace of mind.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="tilt-card service-box" data-aos="zoom-in" data-aos-delay="100">
+          <div class="service-icon"><i class="fas fa-video"></i></div>
+          <h3>Virtual Consultations</h3>
+          <p>Connect with top-tier specialists via secure, high-definition video calls from the comfort of your home.</p>
+        </div>
+
+        <div class="tilt-card service-box" data-aos="zoom-in" data-aos-delay="200">
+          <div class="service-icon" style="background:rgba(16,185,129,0.12); color:#10b981;"><i class="fas fa-comments"></i></div>
+          <h3>Encrypted Doctor Chat</h3>
+          <p>Direct in-app messaging with your care team. Share symptoms, get quick follow-ups, and stay connected.</p>
+        </div>
+
+        <div class="tilt-card service-box" data-aos="zoom-in" data-aos-delay="300">
+          <div class="service-icon" style="background:rgba(99,102,241,0.12); color:#6366f1;"><i class="fas fa-file-medical"></i></div>
+          <h3>3D Health Records</h3>
+          <p>Centralized 24/7 access to your health history, lab diagnostics, and physician visit notes.</p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- About Section with 3D Stats -->
+    <section class="about-section" id="about">
+      <div class="section-header" data-aos="fade-up">
+        <h2>About <span style="color:#2a6bff;">DocXCare</span></h2>
+        <p>Redefining healthcare accessibility with trust and innovation.</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-text" data-aos="fade-right">
+          <h2>Your health is our <span>highest priority</span></h2>
+          <p>DocXCare was founded with a mission to eliminate healthcare friction. We connect patients with verified doctors across every specialty without long waiting lists or complicated paperwork.</p>
+          <p>With over 1,200+ trusted professionals and 15,000+ happy patients, we are building the future of modern digital healthcare.</p>
+          
+          <div class="about-stats">
+            <div class="tilt-card stat-item-3d" data-aos="fade-up" data-aos-delay="100">
+              <div class="stat-number" id="statDoctors">1,200+</div>
+              <div class="stat-label">Verified Doctors</div>
+            </div>
+            <div class="tilt-card stat-item-3d" data-aos="fade-up" data-aos-delay="200">
+              <div class="stat-number" id="statPatients">15k+</div>
+              <div class="stat-label">Happy Patients</div>
+            </div>
+            <div class="tilt-card stat-item-3d" data-aos="fade-up" data-aos-delay="300">
+              <div class="stat-number">4.9 ★</div>
+              <div class="stat-label">User Rating</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-image-card tilt-card" data-aos="fade-left">
+          <img src="https://img.magnific.com/premium-photo/global-heart-health_1138840-33736.jpg?ga=GA1.1.1249414256.1784782320&semt=ais_hybrid&w=740&q=80" alt="DocXCare Medical Center" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D Footer -->
+    <div class="landing-footer">
+      <span class="copy"><i class="far fa-copyright"></i> 2026 DocXCare · International Healthcare Platform</span>
+      <div class="social-3d">
+        <a href="https://twitter.com" target="_blank" class="social-icon-3d" title="Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="https://linkedin.com" target="_blank" class="social-icon-3d" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <a href="https://instagram.com" target="_blank" class="social-icon-3d" title="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://youtube.com" target="_blank" class="social-icon-3d" title="YouTube"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+
+  </div><!-- /landing -->
+</div><!-- /app-container -->
+
+<!-- ===== DOCTOR SUGGESTION MODAL ===== -->
+<div id="doctorSuggestModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(6,11,25,0.75); backdrop-filter:blur(12px); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+  <div style="background:#ffffff; border-radius:24px; max-width:720px; width:100%; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 35px 80px -15px rgba(0,0,0,0.5); overflow:hidden; border: 1.5px solid rgba(255,255,255,0.2);">
+    <div style="padding:22px 28px; background:linear-gradient(135deg, #1e3c72, #2a6bff); color:#ffffff; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h2 id="modalSpecialtyTitle" style="margin:0; font-size:22px; font-weight:800; color:#ffffff;"><i class="fas fa-user-md"></i> Suggested Doctors</h2>
+        <p id="modalSpecialtySub" style="margin:4px 0 0; font-size:14px; opacity:0.9;">Verified medical specialists available on DocXCare</p>
+      </div>
+      <button onclick="closeDoctorSuggestModal()" style="background:rgba(255,255,255,0.25); border:none; color:#ffffff; width:38px; height:38px; border-radius:50%; font-size:18px; cursor:pointer; display:flex; justify-content:center; align-items:center; transition:all 0.2s;"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="doctorSuggestContent" style="padding:24px; overflow-y:auto; flex:1; min-height:220px;">
+      <div style="text-align:center; padding:40px 0; color:#7a8fa8;">
+        <i class="fas fa-spinner fa-spin fa-2x" style="color:#2a6bff;"></i>
+        <p style="margin-top:12px; font-weight:600;">Finding top specialists...</p>
+      </div>
+    </div>
+    <div style="padding:18px 28px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:14px; color:#64748b; font-weight:600;"><i class="fas fa-shield-alt" style="color:#10b981;"></i> DocXCare Verified Professionals</span>
+      <button onclick="closeDoctorSuggestModal()" style="background:#e2e8f0; color:#334155; border:none; padding:10px 22px; border-radius:20px; font-weight:700; font-size:14px; cursor:pointer;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- AOS Library -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+  // Initialize AOS
+  AOS.init({ duration: 800, once: true, offset: 80 });
+
+  // ---------- 3D CARD TILT & SPECULAR HIGHLIGHT SYSTEM (RERENDER THROTTLED) ----------
+  (function init3DTiltSystem() {
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!isFinePointer) return; // Skip tilt system on touch/mobile devices for smooth scrolling
+
+    const cards = document.querySelectorAll('.tilt-card, .hero-image-card');
+
+    cards.forEach(card => {
+      let ticking = false;
+      let mouseX = 0, mouseY = 0;
+
+      card.addEventListener('mousemove', (e) => {
+        if (document.documentElement.classList.contains('low-perf-mode')) return;
+
+        const rect = card.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+        mouseY = e.clientY - rect.top;
+
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((mouseY - centerY) / centerY) * -10;
+            const rotateY = ((mouseX - centerX) / centerX) * 10;
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(8px) scale(1.01)`;
+            card.style.setProperty('--mouse-x', `${(mouseX / rect.width) * 100}%`);
+            card.style.setProperty('--mouse-y', `${(mouseY / rect.height) * 100}%`);
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)';
+      }, { passive: true });
+    });
+  })();
+
+  // ---------- FULLSCREEN BACKGROUND THREE.JS PARTICLE SCENE ----------
+  (function initBackground3D() {
+    const canvas = document.getElementById('bg3dCanvas');
+    if (!canvas) return;
+
+    const isLowPerf = document.documentElement.classList.contains('low-perf-mode');
+    const isMobile = window.innerWidth <= 768;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 30;
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: !isLowPerf,
+      powerPreference: isLowPerf ? "low-power" : "default"
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isLowPerf || isMobile ? 1.0 : 1.5));
+
+    // Particle geometry - Adaptive particle count based on hardware capabilities
+    const particleCount = (isLowPerf || isMobile) ? 400 : 1200;
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+
+    const color1 = new THREE.Color('#2a6bff');
+    const color2 = new THREE.Color('#00cec9');
+    const color3 = new THREE.Color('#6c5ce7');
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 160;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 240;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+
+      const mixedColor = i % 3 === 0 ? color1 : i % 3 === 1 ? color2 : color3;
+      colors[i * 3] = mixedColor.r;
+      colors[i * 3 + 1] = mixedColor.g;
+      colors[i * 3 + 2] = mixedColor.b;
+    }
+
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: (isLowPerf || isMobile) ? 0.7 : 0.55,
+      vertexColors: true,
+      transparent: true,
+      opacity: (isLowPerf || isMobile) ? 0.5 : 0.7,
+      blending: THREE.AdditiveBlending
+    });
+
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
+
+    // Mouse & Scroll Movement Parallax
+    let targetX = 0, targetY = 0;
+    let currentScrollY = window.scrollY;
+
+    if (!isMobile && !isLowPerf) {
+      window.addEventListener('mousemove', (e) => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 0.4;
+        targetY = (e.clientY / window.innerHeight - 0.5) * 0.4;
+      }, { passive: true });
+    }
+
+    window.addEventListener('scroll', () => {
+      currentScrollY = window.scrollY;
+    }, { passive: true });
+
+    // IntersectionObserver to completely halt rendering when canvas is not visible
+    let isCanvasVisible = true;
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { isCanvasVisible = entry.isIntersecting; });
+      }, { threshold: 0.05 });
+      observer.observe(canvas);
+    }
+
+    // Dynamic FPS Monitor to auto-downgrade on low-end GPUs
+    let frameCount = 0;
+    let startTime = performance.now();
+    let isThrottled = isLowPerf || isMobile;
+    let lastRenderTime = 0;
+    const targetFps = 30;
+    const fpsInterval = 1000 / targetFps;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (document.hidden || !isCanvasVisible) return;
+
+      // Real-time FPS detection during early frames
+      if (frameCount < 60) {
+        frameCount++;
+        if (frameCount === 60) {
+          const elapsed = performance.now() - startTime;
+          const fps = (60 / elapsed) * 1000;
+          if (fps < 45 && !document.documentElement.classList.contains('low-perf-mode')) {
+            document.documentElement.classList.add('low-perf-mode');
+            isThrottled = true;
+            renderer.setPixelRatio(1.0);
+          }
+        }
+      }
+
+      // Throttle rendering on low-perf mode to 30 FPS to save power/CPU
+      if (isThrottled) {
+        const delta = now - lastRenderTime;
+        if (delta < fpsInterval) return;
+        lastRenderTime = now - (delta % fpsInterval);
+      }
+
+      particles.rotation.y += 0.0006;
+      particles.rotation.x += 0.0003;
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollRatio = currentScrollY / maxScroll;
+      const targetCamY = -scrollRatio * 180 + (-targetY * 10);
+
+      camera.position.x += (targetX * 10 - camera.position.x) * 0.05;
+      camera.position.y += (targetCamY - camera.position.y) * 0.05;
+
+      renderer.render(scene, camera);
+    }
+    animate(performance.now());
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }, { passive: true });
+  })();
+
+  // ---------- Dark Mode Toggle ----------
+  const themeToggle = document.getElementById('themeToggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      document.body.classList.toggle('light-mode', !isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('docxcare-theme', isDark ? 'dark' : 'light');
+      const icon = themeToggle.querySelector('i');
+      if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    });
+
+    const savedTheme = localStorage.getItem('docxcare-theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      document.documentElement.setAttribute('data-theme', 'dark');
+      const icon = themeToggle.querySelector('i');
+      if (icon) icon.className = 'fas fa-sun';
+    } else {
+      document.body.classList.add('light-mode');
+    }
+  }
+
+  // ---------- Doctor Search Filter ----------
+  function searchDoctors() {
+    const query = document.getElementById('doctorSearch').value.toLowerCase();
+    const cards = document.querySelectorAll('.specialty-card');
+    cards.forEach(card => {
+      const text = card.textContent.toLowerCase();
+      card.style.display = (text.includes(query) || query === '') ? 'block' : 'none';
+    });
+  }
+
+  // ---------- BACKEND INTEGRATION: FETCH DOCTORS & UPDATE CATEGORY COUNTS ----------
+  const API_BASE = (window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'http://127.0.0.1:8000';
+
+  function loadBackendDoctorStats() {
+    fetch(`${API_BASE}/api/doctors/`)
+      .then(res => res.json())
+      .then(doctors => {
+        if (!Array.isArray(doctors)) return;
+
+        // Update overall doctor stat count if available
+        const statDoctors = document.getElementById('statDoctors');
+        if (statDoctors && doctors.length > 0) {
+          statDoctors.textContent = `${doctors.length}+`;
+        }
+
+        // Map doctors to specialty cards
+        const specialtyCards = document.querySelectorAll('.specialty-card');
+        specialtyCards.forEach(card => {
+          const h3 = card.querySelector('h3');
+          if (!h3) return;
+          const specName = h3.textContent.trim();
+          const specKey = specName.toLowerCase();
+          const deptKey = specKey.includes('dent') ? 'dent' :
+                          specKey.includes('neuro') ? 'neuro' :
+                          specKey.includes('cardio') ? 'cardio' :
+                          specKey.includes('pediat') ? 'pediat' :
+                          specKey.includes('ortho') ? 'ortho' :
+                          specKey.includes('derma') ? 'derma' :
+                          specKey.includes('general') || specKey.includes('physician') ? 'general' :
+                          specKey.includes('ent') ? 'ent' : specKey;
+
+          const matchCount = doctors.filter(d => {
+            const dept = (d.department_name || d.specialization || '').toLowerCase();
+            const name = (d.name || '').toLowerCase();
+            return dept.includes(deptKey) || name.includes(deptKey) || dept.includes(specKey);
+          }).length;
+
+          const badge = card.querySelector('.spec-badge');
+          if (badge && matchCount > 0) {
+            badge.textContent = `${matchCount} ${matchCount === 1 ? 'Doctor' : 'Doctors'}`;
+          }
+        });
+      })
+      .catch(err => console.log('Backend sync offline, using defaults:', err));
+  }
+
+  document.addEventListener('DOMContentLoaded', loadBackendDoctorStats);
+
+  // ---------- DOCTOR SUGGESTION MODAL ----------
+  window.openDoctorSuggestModal = function(specialtyName) {
+    const modal = document.getElementById('doctorSuggestModal');
+    const titleEl = document.getElementById('modalSpecialtyTitle');
+    const subEl = document.getElementById('modalSpecialtySub');
+    const contentEl = document.getElementById('doctorSuggestContent');
+    if (!modal) return;
+
+    document.body.style.overflow = 'hidden';
+    modal.style.display = 'flex';
+    titleEl.innerHTML = `<i class="fas fa-user-md"></i> Suggested Doctors: ${specialtyName}`;
+    subEl.textContent = `Verified ${specialtyName} specialists available for immediate booking`;
+    contentEl.innerHTML = `<div style="text-align:center; padding:40px 0; color:#7a8fa8;"><i class="fas fa-spinner fa-spin fa-2x" style="color:#2a6bff;"></i><p style="margin-top:12px; font-weight:600;">Finding top ${specialtyName} specialists...</p></div>`;
+
+    fetch(`${API_BASE}/api/doctors/`)
+      .then(res => res.json())
+      .then(doctors => {
+        const searchKey = specialtyName.toLowerCase();
+        const deptKey = searchKey.includes('dent') ? 'dent' :
+                         searchKey.includes('neuro') ? 'neuro' :
+                         searchKey.includes('cardio') ? 'cardio' :
+                         searchKey.includes('pediat') ? 'pediat' :
+                         searchKey.includes('ortho') ? 'ortho' :
+                         searchKey.includes('derma') ? 'derma' :
+                         searchKey.includes('general') || searchKey.includes('physician') ? 'general' :
+                         searchKey.includes('ent') ? 'ent' : searchKey;
+
+        const filtered = (specialtyName === 'All Medical') 
+          ? doctors 
+          : doctors.filter(d => {
+              const dept = (d.department_name || d.specialization || '').toLowerCase();
+              const name = (d.name || '').toLowerCase();
+              return dept.includes(deptKey) || name.includes(deptKey) || dept.includes(searchKey);
+            });
+
+        if (!filtered || filtered.length === 0) {
+          contentEl.innerHTML = `
+            <div style="text-align:center; padding:35px 20px;">
+              <div style="width:70px; height:70px; background:rgba(42,107,255,0.1); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
+                <i class="fas fa-user-doctor" style="font-size:32px; color:#2a6bff;"></i>
+              </div>
+              <h3 style="margin:0 0 8px; color:#0f172a; font-size:18px; font-weight:800;">No ${specialtyName} Doctors Listed</h3>
+              <p style="color:#64748b; font-size:14px; max-width:420px; margin:0 auto 20px;">All registered doctors are currently available in our general network. Explore all specialists or join as a provider!</p>
+              <div style="display:flex; justify-content:center; gap:12px;">
+                <button onclick="showAllModalDoctors()" style="background:#2a6bff; color:#fff; border:none; padding:12px 24px; border-radius:25px; font-weight:700; font-size:14px; cursor:pointer;"><i class="fas fa-users"></i> View All Doctors</button>
+                <a href="../login/login.html?tab=register&role=doctor" style="background:#10b981; color:#fff; text-decoration:none; padding:12px 24px; border-radius:25px; font-weight:700; font-size:14px; display:inline-block;"><i class="fas fa-user-plus"></i> Join as Doctor</a>
+              </div>
+            </div>`;
+          return;
+        }
+
+        let html = '<div style="display:grid; grid-template-columns:1fr; gap:16px;">';
+        filtered.forEach(d => {
+          html += `
+            <div style="border:1.5px solid #e2e8f0; border-radius:18px; padding:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:#ffffff; transition:all 0.3s; box-shadow:0 6px 16px -4px rgba(0,0,0,0.06);">
+              <div style="display:flex; align-items:center; gap:16px;">
+                <img src="https://ui-avatars.com/api/?background=2a6bff&color=fff&name=${encodeURIComponent(d.name)}" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border: 2px solid #2a6bff;" />
+                <div>
+                  <h4 style="margin:0 0 4px; font-size:17px; font-weight:800; color:#0f172a;">${d.name}</h4>
+                  <div style="font-size:13px; color:#2a6bff; font-weight:700; margin-bottom:4px;"><i class="fas fa-stethoscope"></i> ${d.department_name || d.specialization || specialtyName}</div>
+                  <div style="font-size:12px; color:#64748b; display:flex; gap:14px; flex-wrap:wrap; font-weight:600;">
+                    <span><i class="fas fa-hospital"></i> ${d.hospital || 'DocXCare Medical'}</span>
+                    <span><i class="fas fa-award"></i> ${d.experience || 5}+ Yrs Exp</span>
+                    <span><i class="fas fa-tag"></i> ₹${d.fees || 500} Consultation</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <a href="../login/login.html" style="background:linear-gradient(135deg,#2a6bff,#6f8fff); color:#ffffff; text-decoration:none; padding:10px 22px; border-radius:25px; font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:8px; box-shadow:0 6px 18px rgba(42,107,255,0.35);"><i class="fas fa-calendar-check"></i> Book Visit</a>
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+        contentEl.innerHTML = html;
+      })
+      .catch(() => {
+        contentEl.innerHTML = `<p style="color:#ef4444; text-align:center; padding:20px; font-weight:600;">Unable to connect to server. Please verify backend service.</p>`;
+      });
+  };
+
+  window.closeDoctorSuggestModal = function() {
+    const modal = document.getElementById('doctorSuggestModal');
+    if (modal) modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+  };
+
+  window.showAllModalDoctors = function() { openDoctorSuggestModal('All Medical'); };
+
+  document.getElementById('doctorSuggestModal').addEventListener('click', function(e) {
+    if (e.target === this) closeDoctorSuggestModal();
+  });
+
+  const mobileNavToggle = document.getElementById('mobileNavToggle');
+  const navMenuWrapper = document.getElementById('navMenuWrapper');
+  if (mobileNavToggle && navMenuWrapper) {
+    mobileNavToggle.addEventListener('click', function() {
+      navMenuWrapper.classList.toggle('open');
+      mobileNavToggle.innerHTML = navMenuWrapper.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+    });
+  }
+</script>
+
+</body>
+</html>
